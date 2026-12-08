@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Diário de leitura: livros, páginas por dia, meta diária e sequência.">
+<meta name="description" content="Diário de leitura: estante de livros, acervo de clássicos, páginas por dia, meta diária e sequência.">
 <meta name="theme-color" content="#3b1f5c">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: https://xwldstswbebrrfnsfnsz.supabase.co wss://xwldstswbebrrfnsfnsz.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' data: https://xwldstswbebrrfnsfnsz.supabase.co wss://xwldstswbebrrfnsfnsz.supabase.co https://openlibrary.org; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Diário de leitura</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -14,22 +14,37 @@
 </head>
 <body>
 <!-- ===== Tela de login ===== -->
-<section class="band hero" id="auth" hidden style="min-height:100vh;display:grid;place-items:center">
-  <form class="log" id="authform" style="width:min(420px,100%)" autocomplete="on">
-    <h2 style="margin-bottom:6px">Diário de leitura</h2>
-    <p class="hint" style="margin:0 0 6px">Entre para ver sua estante em qualquer aparelho.</p>
+<section class="band hero authwrap" id="auth" hidden>
+  <form class="log authbox" id="authform" autocomplete="on">
+    <h2>Diário de leitura</h2>
+    <p class="hint">Entre para ver sua estante em qualquer aparelho.</p>
     <label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required>
     <label for="a-pass">Senha</label><input id="a-pass" type="password" autocomplete="current-password" minlength="6" required>
     <button class="btn full" type="submit">Entrar</button>
-    <button class="btn ghost full" type="button" id="a-signup" style="margin-top:8px">Criar conta</button>
+    <button class="btn ghost full mt8" type="button" id="a-signup">Criar conta</button>
     <p class="hint" id="a-msg" role="status"></p>
   </form>
 </section>
 
 <!-- ===== Aplicativo ===== -->
 <div id="app" hidden>
+
+<!-- Navegação -->
+<nav class="topnav" aria-label="Seções">
+  <div class="wrap navin">
+    <strong class="brand">Diário da Maheli</strong>
+    <div class="navtabs" role="tablist">
+      <a href="#hoje" role="tab" data-v="hoje">Hoje</a>
+      <a href="#estante" role="tab" data-v="estante">Estante</a>
+      <a href="#acervo" role="tab" data-v="acervo">Acervo</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== Visão: Hoje ===== -->
+<main id="v-hoje" class="view">
 <header class="band hero"><div class="wrap">
-  <h1>Diário de leitura da Maheli</h1>
+  <h1>Leitura de hoje</h1>
   <p class="sub" id="today-label">Hoje</p>
   <div class="top">
     <div>
@@ -67,13 +82,13 @@
 
 <section class="band"><div class="wrap">
   <div class="head">
-    <div><h2>Minha estante</h2><p>Toque num livro para editar, ver o histórico ou trocar a capa.</p></div>
-    <div class="tabs" id="filter"><button data-f="all" class="on">Todos</button><button data-f="reading">Lendo</button><button data-f="done">Terminados</button></div>
+    <div><h2>Lendo agora</h2><p>Toque num livro para ver o histórico, editar ou trocar a capa.</p></div>
+    <a class="btn ghost" href="#estante">Ver a estante</a>
   </div>
-  <div class="shelf" id="shelf"></div>
+  <div class="reading" id="reading"></div>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="wrap">
+<section class="band pt0"><div class="wrap">
   <div class="head">
     <div><h2>Calendário de leitura</h2><p>Cada dia dourado é uma meta batida. Toque num dia para ver ou corrigir.</p></div>
     <div class="calnav"><button id="prev" aria-label="Mês anterior">‹</button><strong id="mlabel"></strong><button id="next" aria-label="Próximo mês">›</button></div>
@@ -81,35 +96,93 @@
   <div class="cal-wrap">
     <div>
       <div class="cal" id="cal"></div>
-      <div class="legend"><span><i style="background:var(--lilac)"></i>nada</span><span><i style="background:#f6e7c1"></i>começou</span><span><i style="background:var(--sun2)"></i>mais da metade</span><span><i style="background:var(--sun)"></i>meta batida</span></div>
+      <div class="legend"><span><i class="lg0"></i>nada</span><span><i class="lg1"></i>começou</span><span><i class="lg2"></i>mais da metade</span><span><i class="lg3"></i>meta batida</span></div>
     </div>
     <div class="panel" id="daypanel"></div>
   </div>
-  <div class="panel" id="localbox" hidden style="margin-top:20px"><b>Encontrei leituras salvas neste aparelho.</b> Quer trazer para a sua conta?<br><button type="button" class="btn" id="localbtn" style="margin-top:10px">Trazer para a nuvem</button></div>
+  <div class="panel mt20" id="localbox" hidden><b>Encontrei leituras salvas neste aparelho.</b> Quer trazer para a sua conta?<br><button type="button" class="btn mt8" id="localbtn">Trazer para a nuvem</button></div>
   <p class="note" id="savenote">Carregando seus dados…</p>
-  <div class="acts" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn ghost" id="bk-export">Baixar backup</button><label class="filebtn" style="margin-top:0;min-height:46px;padding:0 22px">Restaurar backup<input type="file" id="bk-import" accept="application/json,.json"></label><button type="button" class="btn ghost" id="logout">Sair</button></div>
-  <div style="margin-top:8px"><label for="goal" style="display:inline">Meta diária:</label> <input id="goal" type="number" min="1" style="width:90px;display:inline-block;min-height:40px;padding:6px 10px"> páginas</div>
+  <div class="acts left"><button type="button" class="btn ghost" id="bk-export">Baixar backup</button><label class="filebtn big">Restaurar backup<input type="file" id="bk-import" accept="application/json,.json"></label><button type="button" class="btn ghost" id="logout">Sair</button></div>
+  <div class="goalrow"><label for="goal">Meta diária:</label> <input id="goal" type="number" min="1"> páginas</div>
 </div></section>
+</main>
 
+<!-- ===== Visão: Estante ===== -->
+<main id="v-estante" class="view" hidden>
+<header class="band libhead"><div class="wrap">
+  <div class="head">
+    <div><h1>Minha estante</h1><p class="sub2" id="lib-sub">Seus livros, do que está lendo ao que já terminou.</p></div>
+    <button class="btn" type="button" id="addbook2">+ Adicionar livro</button>
+  </div>
+  <div class="libstats">
+    <div><b id="ls-year">0</b><span id="ls-year-l">lidos em 2026</span></div>
+    <div><b id="ls-all">0</b><span>lidos no total</span></div>
+    <div><b id="ls-pages">0</b><span>páginas registradas</span></div>
+    <div><b id="ls-want">0</b><span>na lista quero ler</span></div>
+  </div>
+</div></header>
+<section class="band"><div class="wrap" id="shelves"></div></section>
+</main>
+
+<!-- ===== Visão: Acervo ===== -->
+<main id="v-acervo" class="view" hidden>
+<header class="band libhead"><div class="wrap">
+  <h1>Acervo</h1>
+  <p class="sub2">Clássicos e leituras essenciais para escolher a próxima. Toque numa capa para ver mais e colocar na estante.</p>
+  <div class="search"><input id="ac-q" type="search" placeholder="Buscar por título ou autor" aria-label="Buscar no acervo"></div>
+  <div class="chips scroll" id="ac-cats" role="tablist"></div>
+</div></header>
+<section class="band" id="acervo"></section>
+</main>
+
+<!-- ===== Diálogo: livro ===== -->
 <dialog id="bookdlg"><form class="dlg" id="bookform" method="dialog">
   <h2 id="bk-title">Novo livro</h2>
-  <div class="row3" style="margin-top:14px">
+  <div class="olsearch" id="bk-olbox">
+    <label for="bk-olq">Buscar capa e dados automaticamente</label>
+    <div class="olrow"><input id="bk-olq" type="search" placeholder="Ex.: Dom Casmurro"><button type="button" class="btn ghost" id="bk-olgo">Buscar</button></div>
+    <div class="olres" id="bk-olres"></div>
+  </div>
+  <div class="row3 mt14">
     <div><div class="pv" id="bk-pv"></div>
       <label class="filebtn">Escolher capa<input type="file" id="bk-file" accept="image/*"></label>
-      <button type="button" class="btn danger" id="bk-nocover" style="min-height:36px;font-size:13px">Tirar capa</button></div>
+      <button type="button" class="btn danger sm" id="bk-nocover">Tirar capa</button></div>
     <div>
       <label for="bk-name">Título</label><input id="bk-name" required>
       <label for="bk-author">Autor(a)</label><input id="bk-author">
       <div class="row"><div><label for="bk-total">Total de páginas</label><input id="bk-total" type="number" min="1" inputmode="numeric" required></div>
       <div><label for="bk-base">Já estava na pág.</label><input id="bk-base" type="number" min="0" inputmode="numeric" placeholder="0"></div></div>
+      <label for="bk-status">Onde fica na estante</label>
+      <select id="bk-status"><option value="reading">Lendo</option><option value="want">Quero ler</option><option value="done">Lido</option></select>
+      <div id="bk-donebox" hidden>
+        <div class="row"><div><label for="bk-fin">Terminei em</label><input id="bk-fin" type="date"></div>
+        <div><span class="lbl">Minha nota</span><div class="stars" id="bk-stars" role="radiogroup" aria-label="Nota de 1 a 5"></div></div></div>
+      </div>
       <label for="bk-url">Ou cole o link da imagem da capa</label><input id="bk-url" type="url" placeholder="https://...">
-      <p class="drop">Para a capa: tire uma foto do livro, escolha uma imagem salva ou cole uma imagem copiada (Ctrl+V).</p>
+      <p class="drop">Para a capa: busque acima, tire uma foto do livro, escolha uma imagem salva ou cole uma imagem copiada (Ctrl+V).</p>
     </div>
   </div>
   <div class="hist" id="bk-hist"></div>
   <div class="acts"><button type="button" class="btn danger" id="bk-del">Remover livro</button><span class="sp"></span><button type="button" class="btn ghost" id="bk-cancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
 </form></dialog>
 
+<!-- ===== Diálogo: livro do acervo ===== -->
+<dialog id="acdlg"><div class="dlg">
+  <div class="acd">
+    <div class="acd-cv" id="acd-cv"></div>
+    <div>
+      <p class="kicker" id="acd-cat"></p>
+      <h2 id="acd-t"></h2>
+      <p class="au big" id="acd-a"></p>
+      <p id="acd-d"></p>
+      <p class="meta" id="acd-m"></p>
+      <p class="hint dark" id="acd-st"></p>
+    </div>
+  </div>
+  <div class="acts"><button type="button" class="btn ghost" id="acd-close">Fechar</button><span class="sp"></span><button type="button" class="btn ghost" id="acd-want">Quero ler</button><button type="button" class="btn" id="acd-start">Começar a ler</button></div>
+</div></dialog>
+
+<!-- ===== Diálogo: registro ===== -->
 <dialog id="entdlg"><form class="dlg" id="entform" method="dialog">
   <h2>Editar leitura</h2>
   <label for="e-book">Livro</label><select id="e-book"></select>
@@ -124,6 +197,7 @@
 
 <script src="vendor/supabase-js-2.119.2.js"></script>
 <script src="assets/js/config.js"></script>
+<script src="assets/data/acervo.js"></script>
 <script src="assets/js/app.js"></script>
 </body>
 </html>

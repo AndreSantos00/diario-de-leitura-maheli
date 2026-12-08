@@ -1,6 +1,10 @@
 # Diário de leitura da Maheli
 
-Tracker de leitura: estante de livros com capas, registro de páginas por dia, meta diária (30 páginas), sequência de dias e calendário.
+Diário de leitura em três abas:
+
+- **Hoje:** meta diária (30 páginas), sequência de dias, registro de páginas, livros em leitura e calendário.
+- **Estante:** prateleiras de Lendo agora, Lidos (com data e nota) e Quero ler.
+- **Acervo:** 97 sugestões em 10 categorias, com capas da Open Library, para colocar na estante com um toque.
 
 **Site:** https://andresantos00.github.io/diario-de-leitura-maheli/
 
@@ -12,6 +16,7 @@ site/                    tudo o que é publicado
   assets/css/styles.css  estilos
   assets/js/config.js    configuração pública do Supabase
   assets/js/app.js       lógica do app
+  assets/data/acervo.js  livros do acervo (categorias, páginas, capas)
   vendor/                supabase-js 2.119.2 (cópia fixa, sem CDN)
 supabase/migrations/     estrutura do banco (tabelas, RLS, bucket de capas)
 .github/workflows/       verificação em todo PR e publicação automática
@@ -21,7 +26,7 @@ supabase/migrations/     estrutura do banco (tabelas, RLS, bucket de capas)
 
 | Tabela | O que guarda |
 | --- | --- |
-| `books` | livros: título, autor, total de páginas, página inicial, capa |
+| `books` | livros: título, autor, páginas, página inicial, capa, status (lendo/quero ler), data de término, nota, livro do acervo |
 | `reading_logs` | páginas lidas por dia e por livro |
 | `reading_settings` | meta diária e último livro usado |
 | `reading_daily_totals` (view) | soma de páginas por dia |
