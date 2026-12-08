@@ -24,15 +24,20 @@ const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-wid
 
 /* ---------- estado ---------- */
 let S={books:[],logs:[],goal:30,lastBook:null};
-let user=null,mode='pages',filter='all',selDay=todayS(),viewM=new Date();viewM.setDate(1);
-let editBook=null,pendCover=undefined,editEnt=null;
+let user=null,mode='pages',selDay=todayS(),viewM=new Date();viewM.setDate(1);
+let editBook=null,pendCover=undefined,pendRating=null,editEnt=null,acCat='all',acQ='',acItem=null;
 function note(t){$('#savenote').textContent=t}
+const ACV=window.ACERVO||{categorias:[],livros:[]};
+const catName=id=>(ACV.categorias.find(c=>c.id===id)||{}).nome||'';
+const olCover=(id,size)=>'https://covers.openlibrary.org/b/id/'+encodeURIComponent(id)+'-'+(size||'M')+'.jpg';
 
 /* =========================================================
    Camada de dados (Supabase)
    ========================================================= */
-const toBook=r=>({id:r.id,title:r.title,author:r.author||'',total:r.total_pages,base:r.start_page||0,cover:r.cover_url||null});
-const fromBook=b=>({id:b.id,title:b.title,author:b.author||null,total_pages:b.total,start_page:b.base||0,cover_url:b.cover||null});
+const toBook=r=>({id:r.id,title:r.title,author:r.author||'',total:r.total_pages,base:r.start_page||0,cover:r.cover_url||null,
+  status:r.status||'reading',fin:r.finished_on||null,rating:r.rating||null,key:r.catalog_key||null});
+const fromBook=b=>({id:b.id,title:b.title,author:b.author||null,total_pages:b.total,start_page:b.base||0,cover_url:b.cover||null,
+  status:b.status||'reading',finished_on:b.fin||null,rating:b.rating||null,catalog_key:b.key||null});
 const toLog=r=>({id:r.id,book:r.book_id,date:r.read_on,pages:r.pages});
 const fromLog=l=>({id:l.id,book_id:l.book,read_on:l.date,pages:l.pages});
 
@@ -48,6 +53,7 @@ async function loadAll(){
   S.goal=s.data?s.data.daily_goal:30;S.lastBook=s.data?s.data.last_book_id:null;
   note('Tudo salvo na nuvem. Conectada como '+user.email+'.');render();offerLocal()}
 const saveSettings=()=>run(sb.from('reading_settings').upsert({user_id:user.id,daily_goal:S.goal,last_book_id:S.lastBook}));
+const saveBook=b=>run(sb.from('books').update(fromBook(b)).eq('id',b.id));
 async function uploadCover(bookId,dataUrl){
   const blob=await (await fetch(dataUrl)).blob();
   const path=user.id+'/'+bookId+'-'+Date.now()+'.jpg';
@@ -57,15 +63,34 @@ async function uploadCover(bookId,dataUrl){
 /* ---------- cálculos ---------- */
 function totals(){const m={};for(const l of S.logs)m[l.date]=(m[l.date]||0)+l.pages;return m}
 function readOf(b){return (b.base||0)+S.logs.filter(l=>l.book===b.id).reduce((a,l)=>a+l.pages,0)}
+const isDone=b=>!!b.fin;
+const isReading=b=>!b.fin&&b.status!=='want';
+const isWant=b=>!b.fin&&b.status==='want';
+function prog(b){const r=isDone(b)?b.total:Math.min(readOf(b),b.total);return{r,p:Math.round(r/b.total*100)}}
 function streaks(t){const g=S.goal;let cur=0,d=new Date();if((t[ymd(d)]||0)<g)d.setDate(d.getDate()-1);
   while((t[ymd(d)]||0)>=g){cur++;d.setDate(d.getDate()-1)}
   const days=Object.keys(t).filter(k=>t[k]>=g).sort();let best=0,run=0,prev=null;
   for(const k of days){const p=prev&&parse(prev);if(p)p.setDate(p.getDate()+1);run=(p&&ymd(p)===k)?run+1:1;best=Math.max(best,run);prev=k}
   return{cur,best:Math.max(best,cur)}}
 function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h}
+function genCover(title,author){const h=hue(title);return '<div class="gen" style="background:linear-gradient(160deg,hsl('+h+' 45% 38%),hsl('+((h+40)%360)+' 50% 22%))"><b>'+esc(title)+'</b><span>'+esc(author||'')+'</span></div>'}
 function coverHTML(b,img){img=img===undefined?b.cover:img;
-  if(okImg(img))return '<img alt="" src="'+esc(img)+'">';
-  const h=hue(b.title);return '<div class="gen" style="background:linear-gradient(160deg,hsl('+h+' 45% 38%),hsl('+((h+40)%360)+' 50% 22%))"><b>'+esc(b.title)+'</b><span>'+esc(b.author||'')+'</span></div>'}
+  if(okImg(img))return '<img alt="" loading="lazy" src="'+esc(img)+'" data-t="'+esc(b.title)+'" data-a="'+esc(b.author||'')+'">';
+  return genCover(b.title,b.author)}
+// Capa que não carrega vira capa desenhada (sem handlers inline, por causa da CSP)
+document.addEventListener('error',e=>{const im=e.target;if(im.tagName==='IMG'&&im.dataset.t!==undefined)im.outerHTML=genCover(im.dataset.t,im.dataset.a)},true);
+const stars=n=>n?'<div class="starline" aria-label="Nota '+n+' de 5">'+'★'.repeat(n)+'<span style="opacity:.3">'+'★'.repeat(5-n)+'</span></div>':'';
+const fmtD=s=>parse(s).toLocaleDateString('pt-BR');
+
+/* =========================================================
+   Navegação entre as abas
+   ========================================================= */
+const VIEWS=['hoje','estante','acervo'];
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'hoje';
+  for(const x of VIEWS)$('#v-'+x).hidden=x!==v;
+  document.querySelectorAll('.navtabs a').forEach(a=>a.setAttribute('aria-selected',String(a.dataset.v===v)));
+  window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
 
 /* =========================================================
    Desenho da tela
@@ -78,18 +103,55 @@ function render(){const t=totals(),today=todayS(),tp=t[today]||0,g=S.goal;
   $('#msg').textContent=tp>=g?(tp>=g*2?'Que dia! Você leu o dobro da meta.':'Meta batida! Amanhã tem mais.'):tp>0?'Faltam só '+plural(g-tp,'página','páginas')+'. Você consegue!':cur>0?'Leia hoje para manter a sequência de '+plural(cur,'dia','dias')+'.':'Bora começar? Cada página conta.';
   $('#s-streak').textContent=plural(cur,'dia','dias');$('#s-best').textContent=plural(best,'dia','dias');
   const mk=today.slice(0,7);$('#s-month').textContent=Object.keys(t).filter(k=>k.startsWith(mk)).reduce((a,k)=>a+t[k],0);
-  $('#s-done').textContent=S.books.filter(b=>readOf(b)>=b.total).length;
+  $('#s-done').textContent=S.books.filter(isDone).length;
   $('#goal').value=g;
-  renderSelect();renderShelf();renderCal(t);renderDay(t)}
-function renderSelect(){const sel=$('#l-book'),cur=sel.value;const list=S.books.filter(b=>readOf(b)<b.total).concat(S.books.filter(b=>readOf(b)>=b.total));
-  sel.innerHTML=list.length?list.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+(readOf(b)>=b.total?' (terminado)':'')+'</option>').join(''):'<option value="">Adicione um livro primeiro</option>';
+  renderSelect();renderReading();renderCal(t);renderDay(t);renderShelves();renderAcervo()}
+function renderSelect(){const sel=$('#l-book'),cur=sel.value;const list=S.books.filter(isReading).concat(S.books.filter(isWant),S.books.filter(isDone));
+  sel.innerHTML=list.length?list.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+(isDone(b)?' (lido)':isWant(b)?' (quero ler)':'')+'</option>').join(''):'<option value="">Adicione um livro primeiro</option>';
   if(list.some(b=>b.id===cur))sel.value=cur;else if(S.lastBook&&list.some(b=>b.id===S.lastBook))sel.value=S.lastBook;
   $('#e-book').innerHTML=S.books.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('');hint()}
-function renderShelf(){const bs=S.books.filter(b=>{const d=readOf(b)>=b.total;return filter==='all'||(filter==='done'?d:!d)});
-  let h=bs.map(b=>{const r=Math.min(readOf(b),b.total),p=Math.round(r/b.total*100);return '<button class="book" data-id="'+esc(b.id)+'"><div class="cover">'+coverHTML(b)+(p>=100?'<span class="done-tag">Terminado</span>':'')+'</div><h3>'+esc(b.title)+'</h3><div class="au">'+esc(b.author||'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pc">'+r+' de '+b.total+' págs · '+p+'%</div></button>'}).join('');
-  if(!S.books.length)h='<div class="empty"><h3 style="color:var(--ink)">Sua estante está vazia</h3>Adicione o livro que você está lendo agora, com a capa, e comece a registrar as páginas de cada dia.</div>';
-  else if(!bs.length)h='<div class="empty">Nenhum livro aqui ainda.</div>';
-  $('#shelf').innerHTML=h+'<button class="add" id="addbook">+ Adicionar livro</button>'}
+function renderReading(){const bs=S.books.filter(isReading);
+  $('#reading').innerHTML=bs.map(b=>{const {r,p}=prog(b);return '<button class="rcard" data-id="'+esc(b.id)+'"><div class="cv">'+coverHTML(b)+'</div><div><h3>'+esc(b.title)+'</h3><div class="au">'+esc(b.author)+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pc">Pág. '+r+' de '+b.total+' · '+p+'%</div></div></button>'}).join('')+
+   (bs.length?'':'<div class="empty">Nenhum livro em leitura agora. Escolha o próximo no <a href="#acervo">acervo</a> ou adicione um livro seu.</div>')+
+   '<button class="rcard" data-add="reading"><div class="cv add-cv">'+genCover('+','Adicionar livro')+'</div><div><h3>Adicionar livro</h3><div class="au">Com capa, páginas e onde você parou</div></div></button>'}
+function bookCard(b){const {r,p}=prog(b);
+  const info=isDone(b)?stars(b.rating)+'<div class="st">Lido em '+esc(fmtD(b.fin))+'</div>':isWant(b)?'<div class="st">'+b.total+' páginas</div>':'<div class="bar"><i style="width:'+p+'%"></i></div><div class="st">'+r+' de '+b.total+' · '+p+'%</div>';
+  return '<button class="cvbtn bk" data-id="'+esc(b.id)+'"><div class="cv">'+coverHTML(b)+'</div><div class="ti">'+esc(b.title)+'</div><div class="au">'+esc(b.author)+'</div>'+info+'</button>'}
+function shelf(title,sub,list,empty){return '<section class="shelfsec"><h2>'+title+' <small>'+plural(list.length,'livro','livros')+'</small></h2><p>'+sub+'</p><div class="case">'+
+  (list.length?'<div class="row-books">'+list.map(bookCard).join('')+'</div>':'<div class="emptycase">'+empty+'</div><div class="row-books"></div>')+'</div></section>'}
+function renderShelves(){const y=new Date().getFullYear(),done=S.books.filter(isDone).sort((a,b)=>b.fin.localeCompare(a.fin));
+  $('#ls-year').textContent=done.filter(b=>b.fin.startsWith(String(y))).length;$('#ls-year-l').textContent='lidos em '+y;
+  $('#ls-all').textContent=done.length;$('#ls-pages').textContent=S.logs.reduce((a,l)=>a+l.pages,0).toLocaleString('pt-BR');
+  $('#ls-want').textContent=S.books.filter(isWant).length;
+  $('#shelves').innerHTML=
+    shelf('Lendo agora','Os livros abertos na sua mesa.',S.books.filter(isReading),'Nada em leitura agora. Que tal escolher um no <a href="#acervo">acervo</a>?')+
+    shelf('Lidos','Cada livro terminado ganha seu lugar aqui, com data e nota.',done,'Quando você terminar um livro, ele aparece nesta prateleira.')+
+    shelf('Quero ler','A fila dos próximos.',S.books.filter(isWant),'Toque em <b>Quero ler</b> num livro do <a href="#acervo">acervo</a> para guardar aqui.')}
+function acCard(x){const mine=S.books.find(b=>b.key===x.k);
+  const st=mine?'<div class="mine">'+(isDone(mine)?'✓ Lido':isWant(mine)?'Na lista quero ler':'Lendo agora')+'</div>':'';
+  return '<button class="cvbtn ac" data-ac="'+esc(x.k)+'"><div class="cv">'+coverHTML({title:x.t,author:x.a},olCover(x.cv,'M'))+'</div><div class="ti">'+esc(x.t)+'</div><div class="au">'+esc(x.a)+'</div>'+st+'</button>'}
+function renderAcervo(){
+  $('#ac-cats').innerHTML=[{id:'all',nome:'Todos'}].concat(ACV.categorias).map(c=>'<button type="button" data-cat="'+esc(c.id)+'" class="'+(c.id===acCat?'on':'')+'">'+esc(c.nome)+'</button>').join('');
+  const q=acQ.trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  const norm=s=>s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+  let list=ACV.livros.filter(x=>(acCat==='all'||x.c===acCat)&&(!q||norm(x.t+' '+x.a).includes(q)));
+  let h;
+  if(acCat==='all'&&!q)h=ACV.categorias.map(c=>{const ls=list.filter(x=>x.c===c.id);return '<section class="acsec wrap"><div class="head"><h2>'+esc(c.nome)+'</h2><div class="rownav"><button type="button" data-scroll="-1" aria-label="Voltar">‹</button><button type="button" data-scroll="1" aria-label="Avançar">›</button></div></div><div class="acrow">'+ls.map(acCard).join('')+'</div></section>'}).join('');
+  else h='<div class="wrap"><p class="sub2">'+plural(list.length,'livro encontrado','livros encontrados')+'</p><div class="acgrid mt14">'+list.map(acCard).join('')+'</div></div>';
+  $('#acervo').innerHTML=h}
+function openAc(k){const x=ACV.livros.find(v=>v.k===k);if(!x)return;acItem=x;const mine=S.books.find(b=>b.key===x.k);
+  $('#acd-cv').innerHTML='<div class="cv">'+coverHTML({title:x.t,author:x.a},olCover(x.cv,'L'))+'</div>';
+  $('#acd-cat').textContent=catName(x.c);$('#acd-t').textContent=x.t;$('#acd-a').textContent=x.a;$('#acd-d').textContent=x.d;
+  $('#acd-m').textContent='Cerca de '+x.p+' páginas'+(x.y?' · publicado em '+x.y:'');
+  $('#acd-st').textContent=mine?(isDone(mine)?'Você já leu este livro.':isWant(mine)?'Está na sua lista quero ler.':'Você está lendo este livro.'):'';
+  $('#acd-want').hidden=!!mine;$('#acd-start').textContent=mine?'Ver na estante':'Começar a ler';
+  $('#acdlg').showModal()}
+async function addFromAc(status){const x=acItem;if(!x)return;$('#acdlg').close();
+  const mine=S.books.find(b=>b.key===x.k);if(mine){openBook(mine);return}
+  const b={id:uuid(),title:x.t,author:x.a,total:x.p,base:0,cover:olCover(x.cv,'L'),status,fin:null,rating:null,key:x.k};
+  S.books.push(b);if(status==='reading')S.lastBook=b.id;render();
+  toast(status==='want'?'"'+x.t+'" foi para a lista quero ler.':'"'+x.t+'" está em leitura. Boa leitura!',async()=>{S.books=S.books.filter(v=>v!==b);render();await run(sb.from('books').delete().eq('id',b.id))});
+  if(await run(sb.from('books').insert(fromBook(b)))&&status==='reading')saveSettings()}
 function renderCal(t){const y=viewM.getFullYear(),m=viewM.getMonth();$('#mlabel').textContent=cap(MON[m])+' de '+y;
   const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),g=S.goal,today=todayS();
   let h=['D','S','T','Q','Q','S','S'].map(d=>'<div class="dow">'+d+'</div>').join('');
@@ -99,12 +161,12 @@ function renderCal(t){const y=viewM.getFullYear(),m=viewM.getMonth();$('#mlabel'
   $('#cal').innerHTML=h}
 function renderDay(t){const es=S.logs.filter(l=>l.date===selDay),v=t[selDay]||0,g=S.goal;
   const bk=id=>S.books.find(b=>b.id===id);
-  $('#daypanel').innerHTML='<h3>'+esc(cap(fmtLong(selDay)))+'</h3><p style="margin:4px 0 8px;color:var(--soft)">'+(v>=g?'Meta batida com '+v+' páginas.':v?v+' de '+g+' páginas.':'Nenhuma leitura registrada.')+'</p>'+
+  $('#daypanel').innerHTML='<h3>'+esc(cap(fmtLong(selDay)))+'</h3><p class="daysum">'+(v>=g?'Meta batida com '+v+' páginas.':v?v+' de '+g+' páginas.':'Nenhuma leitura registrada.')+'</p>'+
    es.map(l=>{const b=bk(l.book);return '<div class="entry"><div class="t">'+esc(b?b.title:'Livro removido')+'<div>'+esc(b&&b.author||'')+'</div></div><b>'+l.pages+' págs</b><button class="ico" data-e="'+esc(l.id)+'" aria-label="Editar">'+PEN+'</button></div>'}).join('')+
    '<button class="btn ghost full" id="logday">Registrar leitura neste dia</button>'}
 function hint(){const b=S.books.find(x=>x.id===$('#l-book').value);const n=+$('#l-num').value;
   if(!b){$('#l-hint').textContent='';return}const r=readOf(b);
-  $('#l-hint').textContent=mode==='upto'&&n>r?'Vai contar '+plural(n-r,'página','páginas')+' (você estava na pág. '+r+').':'Você está na pág. '+r+' de '+b.total+'.'}
+  $('#l-hint').textContent=mode==='upto'&&n>r?'Vai contar '+plural(n-r,'página','páginas')+' (você estava na pág. '+r+').':'Você está na pág. '+Math.min(r,b.total)+' de '+b.total+'.'}
 
 /* ---------- aviso com desfazer ---------- */
 let tt,undoFn=null;
@@ -121,23 +183,48 @@ $('#logform').onsubmit=async e=>{e.preventDefault();const b=S.books.find(x=>x.id
   let n=Math.round(+$('#l-num').value);if(mode==='upto')n=n-readOf(b);
   if(!(n>0)){toast(mode==='upto'?'Essa página é antes de onde você estava.':'Coloque quantas páginas leu.');return}
   const date=$('#l-date').value||todayS();const before=streaks(totals()).cur;
+  const prevStatus=b.status,prevFin=b.fin;
   const ent={id:uuid(),book:b.id,date,pages:n};S.logs.push(ent);const changedBook=S.lastBook!==b.id;S.lastBook=b.id;
+  if(b.status==='want')b.status='reading';
+  const finished=!b.fin&&readOf(b)>=b.total;if(finished)b.fin=date;
   $('#l-num').value='';selDay=date;viewM=parse(date);viewM.setDate(1);render();
   const after=streaks(totals()).cur;
-  toast(readOf(b)>=b.total?'Você terminou "'+b.title+'"! Parabéns!':after>before?'Sequência de '+plural(after,'dia','dias')+'!':'+'+n+' páginas registradas.',async()=>{S.logs=S.logs.filter(l=>l.id!==ent.id);render();await run(sb.from('reading_logs').delete().eq('id',ent.id))});
-  if(await run(sb.from('reading_logs').insert(fromLog(ent)))&&changedBook)saveSettings()};
+  toast(finished?'Você terminou "'+b.title+'"! Ele foi para a prateleira de lidos.':after>before?'Sequência de '+plural(after,'dia','dias')+'!':'+'+n+' páginas registradas.',async()=>{
+    S.logs=S.logs.filter(l=>l.id!==ent.id);const ch=b.status!==prevStatus||b.fin!==prevFin;b.status=prevStatus;b.fin=prevFin;render();
+    await run(sb.from('reading_logs').delete().eq('id',ent.id));if(ch)await saveBook(b)});
+  if(!await run(sb.from('reading_logs').insert(fromLog(ent))))return;
+  if(b.status!==prevStatus||b.fin!==prevFin)await saveBook(b);
+  if(changedBook)saveSettings();
+  if(finished)setTimeout(()=>openBook(b),900)};
 
 /* =========================================================
    Livro: adicionar, editar, remover, capa
    ========================================================= */
 function pv(){const b={title:$('#bk-name').value||'Título',author:$('#bk-author').value};
-  const img=pendCover!==undefined?pendCover:(editBook&&editBook.cover);$('#bk-pv').innerHTML=coverHTML(b,img||null)}
-function openBook(b){editBook=b||null;pendCover=undefined;$('#bk-title').textContent=b?'Editar livro':'Novo livro';
+  const img=pendCover!==undefined?pendCover:(editBook&&editBook.cover);$('#bk-pv').innerHTML='<div class="cv">'+coverHTML(b,img||null)+'</div>'}
+function drawStars(){$('#bk-stars').innerHTML=[1,2,3,4,5].map(i=>'<button type="button" role="radio" aria-checked="'+(pendRating===i)+'" aria-label="'+i+' de 5" data-star="'+i+'" class="'+(pendRating>=i?'on':'')+'">★</button>').join('')}
+function syncStatus(){const done=$('#bk-status').value==='done';$('#bk-donebox').hidden=!done;if(done&&!$('#bk-fin').value)$('#bk-fin').value=todayS()}
+function openBook(b,preStatus){editBook=b||null;pendCover=undefined;pendRating=b?b.rating:null;$('#bk-title').textContent=b?'Editar livro':'Novo livro';
   $('#bk-name').value=b?b.title:'';$('#bk-author').value=b?b.author||'':'';$('#bk-total').value=b?b.total:'';$('#bk-base').value=b&&b.base?b.base:'';
+  $('#bk-status').value=b?(isDone(b)?'done':b.status):(preStatus||'reading');$('#bk-fin').value=b&&b.fin?b.fin:'';syncStatus();drawStars();
+  $('#bk-olbox').hidden=!!b;$('#bk-olq').value='';$('#bk-olres').innerHTML='';
   $('#bk-del').hidden=!b;$('#bk-file').value='';$('#bk-url').value='';
   const hs=b?S.logs.filter(l=>l.book===b.id).sort((a,c)=>c.date.localeCompare(a.date)):[];
-  $('#bk-hist').innerHTML=hs.length?'<h3>Histórico</h3>'+hs.map(l=>'<div class="entry"><div class="t">'+esc(parse(l.date).toLocaleDateString('pt-BR'))+'</div><b>'+l.pages+' págs</b><button type="button" class="ico" data-e="'+esc(l.id)+'" aria-label="Editar">'+PEN+'</button></div>').join(''):'';
+  $('#bk-hist').innerHTML=hs.length?'<h3>Histórico</h3>'+hs.map(l=>'<div class="entry"><div class="t">'+esc(fmtD(l.date))+'</div><b>'+l.pages+' págs</b><button type="button" class="ico" data-e="'+esc(l.id)+'" aria-label="Editar">'+PEN+'</button></div>').join(''):'';
   pv();$('#bookdlg').showModal()}
+$('#bk-status').onchange=syncStatus;
+$('#bk-stars').addEventListener('click',e=>{const s=e.target.closest('[data-star]');if(!s)return;const n=+s.dataset.star;pendRating=pendRating===n?null:n;drawStars()});
+/* Busca automática na Open Library */
+async function olSearch(){const q=$('#bk-olq').value.trim();if(!q)return;const box=$('#bk-olres');box.innerHTML='<p>Buscando…</p>';
+  try{const r=await fetch('https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit=12&fields=key,title,author_name,cover_i,number_of_pages_median');
+    const j=await r.json();const ds=(j.docs||[]).filter(d=>d.cover_i).slice(0,8);
+    box.innerHTML=ds.length?ds.map((d,i)=>'<button type="button" data-ol="'+i+'"><div class="cv">'+coverHTML({title:d.title,author:''},olCover(d.cover_i,'M'))+'</div>'+esc(d.title)+'</button>').join('')+'<p>Toque na capa certa para preencher.</p>':'<p>Não encontrei. Tente outro título ou use uma foto.</p>';
+    box._docs=ds}catch(err){box.innerHTML='<p>A busca não respondeu agora. Use uma foto ou o link da capa.</p>'}}
+$('#bk-olgo').onclick=olSearch;
+$('#bk-olq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();olSearch()}});
+$('#bk-olres').addEventListener('click',e=>{const t=e.target.closest('[data-ol]');if(!t)return;const d=$('#bk-olres')._docs[+t.dataset.ol];if(!d)return;
+  $('#bk-name').value=d.title||'';$('#bk-author').value=(d.author_name||[])[0]||'';if(d.number_of_pages_median)$('#bk-total').value=d.number_of_pages_median;
+  pendCover=olCover(d.cover_i,'L');$('#bk-url').value='';pv()});
 $('#bk-url').oninput=()=>{const u=$('#bk-url').value.trim();if(/^https:\/\/\S+$/.test(u)){pendCover=u;pv()}else if(!u&&typeof pendCover==='string'&&pendCover.startsWith('https://')){pendCover=undefined;pv()}};
 $('#bk-name').oninput=pv;$('#bk-author').oninput=pv;
 $('#bk-cancel').onclick=()=>$('#bookdlg').close();
@@ -151,11 +238,12 @@ document.addEventListener('paste',e=>{if(!$('#bookdlg').open)return;for(const it
 $('#bookdlg').addEventListener('dragover',e=>e.preventDefault());
 $('#bookdlg').addEventListener('drop',e=>{e.preventDefault();takeFile(e.dataTransfer.files[0])});
 $('#bookform').onsubmit=async e=>{e.preventDefault();const title=$('#bk-name').value.trim(),total=Math.round(+$('#bk-total').value);if(!title||!(total>0))return;
-  const isNew=!editBook,b=editBook||{id:uuid(),cover:null};
+  const isNew=!editBook,b=editBook||{id:uuid(),cover:null,key:null};
   b.title=title;b.author=$('#bk-author').value.trim();b.total=total;b.base=Math.max(0,Math.round(+$('#bk-base').value||0));
+  const st=$('#bk-status').value;b.status=st==='want'?'want':'reading';b.fin=st==='done'?($('#bk-fin').value||todayS()):null;b.rating=st==='done'?pendRating:b.rating||null;
   const pc=pendCover;$('#bookdlg').close();
   if(pc!==undefined)b.cover=pc||null; // uma imagem nova (data URL) é enviada ao Storage logo abaixo
-  if(isNew){S.books.push(b);S.lastBook=b.id}render();
+  if(isNew){S.books.push(b);if(b.status==='reading'&&!b.fin)S.lastBook=b.id}render();
   if(pc&&pc.startsWith('data:')){note('Enviando a capa…');try{b.cover=await uploadCover(b.id,pc)}catch(err){console.error(err);b.cover=null;toast('Não consegui enviar a capa. Tente de novo.')}render()}
   const ok=await run(isNew?sb.from('books').insert(fromBook(b)):sb.from('books').update(fromBook(b)).eq('id',b.id));
   if(ok&&isNew){saveSettings();toast('"'+title+'" está na estante.')}};
@@ -177,12 +265,19 @@ $('#e-del').onclick=async()=>{const l=editEnt;if(!l)return;S.logs=S.logs.filter(
 
 /* ---------- cliques gerais ---------- */
 document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
-  if(t.id==='addbook')openBook();
-  else if(t.classList.contains('book'))openBook(S.books.find(b=>b.id===t.dataset.id));
+  if(t.dataset.add)openBook(null,t.dataset.add);
+  else if(t.id==='addbook2')openBook();
+  else if(t.dataset.id)openBook(S.books.find(b=>b.id===t.dataset.id));
+  else if(t.dataset.ac)openAc(t.dataset.ac);
+  else if(t.dataset.cat){acCat=t.dataset.cat;renderAcervo()}
+  else if(t.dataset.scroll){const row=t.closest('.acsec').querySelector('.acrow');row.scrollBy({left:+t.dataset.scroll*row.clientWidth*.8,behavior:'smooth'})}
   else if(t.dataset.e)openEnt(t.dataset.e);
   else if(t.dataset.d){selDay=t.dataset.d;render()}
-  else if(t.dataset.f){filter=t.dataset.f;document.querySelectorAll('#filter button').forEach(x=>x.classList.toggle('on',x===t));renderShelf()}
   else if(t.id==='logday'){$('#l-date').value=selDay;$('#l-num').focus();$('#logform').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('#ac-q').addEventListener('input',e=>{acQ=e.target.value;renderAcervo()});
+$('#acd-close').onclick=()=>$('#acdlg').close();
+$('#acd-want').onclick=()=>addFromAc('want');
+$('#acd-start').onclick=()=>addFromAc('reading');
 $('#prev').onclick=()=>{viewM.setMonth(viewM.getMonth()-1);render()};
 $('#next').onclick=()=>{viewM.setMonth(viewM.getMonth()+1);render()};
 $('#goal').onchange=()=>{const g=Math.round(+$('#goal').value);if(g>0&&g!==S.goal){S.goal=g;render();saveSettings()}};
@@ -198,7 +293,8 @@ async function importData(j){
   const oldCovers=j.covers||{},map={},books=[];
   note('Importando…');
   for(const ob of j.S.books){const total=Math.round(+ob.total);if(!ob.title||!(total>0))continue;
-    const b={id:uuid(),title:String(ob.title).slice(0,300),author:String(ob.author||'').slice(0,300),total,base:Math.max(0,Math.round(+ob.base||0)),cover:null};
+    const b={id:uuid(),title:String(ob.title).slice(0,300),author:String(ob.author||'').slice(0,300),total,base:Math.max(0,Math.round(+ob.base||0)),cover:null,
+      status:ob.status==='want'?'want':'reading',fin:/^\d{4}-\d\d-\d\d$/.test(ob.fin||'')?ob.fin:null,rating:ob.rating>=1&&ob.rating<=5?Math.round(ob.rating):null,key:typeof ob.key==='string'?ob.key.slice(0,40):null};
     const c=ob.cover||oldCovers[ob.id];
     if(okImg(c))b.cover=c.startsWith('https://')?c:await uploadCover(b.id,c).catch(()=>null);
     map[ob.id]=b.id;books.push(b)}
@@ -232,5 +328,6 @@ sb.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;
   if(u&&(!user||user.id!==u.id)){user=u;showAuth(false);note('Carregando seus dados…');setTimeout(loadAll,0)}
   else if(!u){user=null;S={books:[],logs:[],goal:30,lastBook:null};showAuth(true);$('#a-msg').textContent=''}});
 
+route();
 let lastDay=todayS();setInterval(()=>{if(todayS()!==lastDay){lastDay=todayS();$('#l-date').value=lastDay;if(user)render()}},60000);
 }
