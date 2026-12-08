@@ -1,0 +1,69 @@
+name: Verificar e publicar
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Permissões mínimas por padrão; o job de publicação pede só o que precisa.
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verificar:
+    name: Verificar o site
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Checar a sintaxe do JavaScript
+        run: |
+          for f in site/assets/js/*.js; do
+            node --check "$f"
+          done
+
+      - name: Garantir que nenhuma chave secreta foi enviada
+        run: |
+          if grep -rEn 'service_role|sb_secret_|-----BEGIN' site/ supabase/; then
+            echo "::error::Encontrei algo que parece uma chave secreta. Remova antes de publicar."
+            exit 1
+          fi
+
+      - name: Garantir que a página só carrega scripts do próprio site
+        run: |
+          if grep -En '<script[^>]+src="https?://' site/index.html; then
+            echo "::error::Scripts externos não são permitidos. Coloque o arquivo em site/vendor/."
+            exit 1
+          fi
+
+  publicar:
+    name: Publicar no GitHub Pages
+    needs: verificar
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
