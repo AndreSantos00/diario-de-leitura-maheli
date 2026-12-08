@@ -57,6 +57,29 @@ jobs:
           sys.exit(1 if achados else 0)
           PY
 
+      - name: Garantir que nenhum dado pessoal foi enviado
+        # Backups do diário, dumps do banco e e-mails não podem ir para o repositório público.
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys
+          achados = []
+          arquivos = subprocess.run(["git", "ls-files"], capture_output=True, text=True, check=True).stdout.split()
+          for nome in arquivos:
+              f = pathlib.Path(nome)
+              if "vendor" in f.parts:
+                  continue
+              if re.search(r"(backup|diario-de-leitura-\d).*\.json$|\.(dump|sql\.bak)$|(^|/)dump.*\.sql$", nome):
+                  achados.append(f"{nome}: parece backup ou dump do banco")
+                  continue
+              texto = f.read_text(errors="ignore") if f.is_file() else ""
+              for email in set(m.group(0) for m in re.finditer(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}", texto)):
+                  if not email.endswith(("@example.com", "@users.noreply.github.com", "@anthropic.com")):
+                      achados.append(f"{nome}: e-mail {email[:3]}***")
+          for a in achados:
+              print(f"::error::Possível dado pessoal em {a}")
+          sys.exit(1 if achados else 0)
+          PY
+
       - name: Garantir que a página só carrega scripts do próprio site
         run: |
           if grep -En '<script[^>]+src="https?://' site/index.html; then

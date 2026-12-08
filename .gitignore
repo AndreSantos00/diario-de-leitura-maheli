@@ -4,3 +4,16 @@ Thumbs.db
 .env.*
 *.local
 node_modules/
+
+# Dados pessoais e segredos: nunca versionar
+diario-de-leitura-*.json
+*backup*.json
+*.sql.bak
+dump*.sql
+*.dump
+*.pem
+*.key
+*.p12
+supabase/.temp/
+supabase/.branches/
+supabase/.env
