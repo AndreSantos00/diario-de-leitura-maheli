@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<!--
+  Diário de leitura da Maheli
+  Arquivo único e autossuficiente: basta hospedar este .html (GitHub Pages, Netlify, Vercel, Google Sites etc.).
+  Os dados ficam no Supabase (tabelas books, reading_logs, reading_settings e o bucket "covers"),
+  com login por email e senha. Cada pessoa só vê os próprios dados (Row Level Security).
+-->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Diário de leitura: livros, páginas por dia, meta diária e sequência.">
+<meta name="theme-color" content="#3b1f5c">
+<title>Diário de leitura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<style>
+/* VOICE: caloroso, encorajador, de amiga para amiga
+   IDEA: um diário de leitura com estante e cartão de biblioteca carimbado a cada dia
+   PICTURE: o anel de páginas do dia, grande, na faixa ameixa; a estante de capas logo abaixo
+   COLOUR and TYPE: ameixa profundo dominante, lilás de apoio, girassol como carimbo de meta; Fraunces + Nunito Sans
+   LAYOUT: faixa do dia (anel + registro rápido), estante em grade, calendário de carimbos */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141019);--ink:light-dark(#22172e,#f2ecf8);--soft:light-dark(#6b5f78,#b5a9c2);--plum:#3b1f5c;--plum2:light-dark(#4c2a73,#2a1642);--lilac:light-dark(#efe8f7,#221a2d);--line:light-dark(#e2d9ec,#33283f);--sun:#ffc83d;--sun2:#ffe08a;--card:light-dark(#ffffff,#1b1522);--danger:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,5vw,46px)}h2{font-size:clamp(24px,3.4vw,32px)}h3{font-size:18px;line-height:1.25}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+.hero{background:var(--plum);color:#fff}
+.hero .sub{color:#d9c9ee;margin:6px 0 0}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:22px;align-items:center}
+.ringbox{display:flex;gap:24px;align-items:center;flex-wrap:wrap}
+.ring{position:relative;width:clamp(190px,28vw,230px);aspect-ratio:1;flex:none}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font:700 clamp(40px,7vw,60px)/1 Fraunces,serif}.ring small{color:#d9c9ee;font-size:14px;line-height:1.3;max-width:9em;margin:4px auto 0}
+.arc{transition:stroke-dashoffset .8s ease}
+@media(prefers-reduced-motion:reduce){.arc{transition:none}}
+.msg{font-size:18px;font-weight:600;max-width:24ch}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+.stat{background:rgba(255,255,255,.08);border-radius:14px;padding:10px 14px}
+.stat b{display:block;font:700 26px/1.1 Fraunces,serif}.stat span{font-size:13px;color:#d9c9ee}
+.stat.hot b{color:var(--sun)}
+.log{background:var(--plum2);border-radius:20px;padding:20px;color:#fff}
+.log h3{margin-bottom:12px}
+label{display:block;font-size:14px;font-weight:600;margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);min-height:46px}
+.log input,.log select{border-color:transparent}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.seg{display:flex;background:rgba(255,255,255,.1);border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;background:none;color:#e8dcf6;border:0;border-radius:10px;min-height:40px;font:600 14px "Nunito Sans",sans-serif;cursor:pointer}
+.seg button.on{background:#fff;color:var(--plum)}
+.hint{font-size:13px;color:#d9c9ee;margin:6px 0 0;min-height:1.2em}
+.btn{font:800 16px "Nunito Sans",sans-serif;border:0;border-radius:999px;padding:0 22px;min-height:46px;cursor:pointer;background:var(--sun);color:#2b1a00}
+.btn.ghost{background:var(--lilac);color:var(--ink)}.btn.danger{background:none;color:var(--danger);padding:0 10px}
+.btn.full{width:100%;margin-top:14px}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}
+.head p{margin:4px 0 0;color:var(--soft)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1.5px solid var(--line);background:none;color:var(--ink);border-radius:999px;min-height:40px;padding:0 14px;font:600 14px "Nunito Sans",sans-serif;cursor:pointer}
+.tabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:22px}
+.book{background:none;border:0;padding:0;text-align:left;color:inherit;font:inherit;cursor:pointer}
+.cover{aspect-ratio:2/3;border-radius:6px 12px 12px 6px;overflow:hidden;box-shadow:0 10px 24px -10px rgba(40,10,60,.55),inset 6px 0 0 rgba(0,0,0,.12);position:relative;background:var(--lilac)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.gen{position:absolute;inset:0;padding:16px 14px;display:flex;flex-direction:column;justify-content:space-between;color:#fff}
+.gen b{font:700 19px/1.15 Fraunces,serif;overflow-wrap:anywhere}.gen span{font-size:13px;opacity:.85}
+.done-tag{position:absolute;top:10px;right:10px;background:var(--sun);color:#2b1a00;font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px}
+.book h3{margin-top:10px}.book .au{color:var(--soft);font-size:14px}
+.bar{height:8px;background:var(--lilac);border-radius:9px;margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--plum),#8a5cc2);border-radius:9px}
+.book .pc{font-size:13px;color:var(--soft);margin-top:4px;white-space:nowrap}
+.add{border:2px dashed var(--line);border-radius:12px;aspect-ratio:2/3;display:grid;place-content:center;text-align:center;color:var(--soft);font-weight:700;cursor:pointer;background:none;font-family:inherit;font-size:15px}
+.add:hover{border-color:var(--plum);color:var(--ink)}
+.empty{grid-column:1/-1;background:var(--lilac);border-radius:16px;padding:22px;color:var(--soft)}
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px}
+.calnav{display:flex;align-items:center;gap:8px}
+.calnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--ink);font-size:18px;cursor:pointer}
+.calnav strong{min-width:9.5em;text-align:center;font:600 18px Fraunces,serif}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:12px}
+.cal .dow{font-size:12px;color:var(--soft);text-align:center;font-weight:700}
+.day{aspect-ratio:1;border-radius:12px;border:0;background:var(--lilac);color:var(--ink);font:600 15px "Nunito Sans",sans-serif;cursor:pointer;position:relative;display:grid;place-items:center;padding:0}
+.day small{position:absolute;bottom:3px;left:0;right:0;font-size:11px;font-weight:700;opacity:.8}
+.day.l1{background:#f6e7c1;color:#3b2a00}.day.l2{background:var(--sun2);color:#3b2a00}.day.l3{background:var(--sun);color:#2b1a00}
+.day.today{box-shadow:inset 0 0 0 2.5px var(--plum)}
+:root[data-theme=dark] .day.today{box-shadow:inset 0 0 0 2.5px #c9a6f5}
+.day.sel{outline:3px solid #8a5cc2;outline-offset:1px}.day.blank{visibility:hidden}
+.day.met::after{content:"";position:absolute;top:5px;right:5px;width:7px;height:7px;border-radius:50%;background:var(--plum)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--soft);margin-top:12px;align-items:center}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.panel{background:var(--lilac);border-radius:18px;padding:18px;align-self:start}
+.entry{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.entry:last-child{border-bottom:0}
+.entry .t{flex:1}.entry .t div{font-size:13px;color:var(--soft)}
+.entry b{white-space:nowrap}
+.ico{width:40px;height:40px;border-radius:50%;border:0;background:var(--card);color:var(--ink);cursor:pointer;display:grid;place-items:center;flex:none}
+.ico svg{width:18px;height:18px}
+dialog{border:0;border-radius:22px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,8,30,.55)}
+.dlg{padding:22px}
+.dlg .row3{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:start}
+.pv{aspect-ratio:2/3;border-radius:6px 10px 10px 6px;overflow:hidden;position:relative;background:var(--lilac)}
+.pv img{width:100%;height:100%;object-fit:cover}
+.drop{margin-top:8px;font-size:13px;color:var(--soft)}
+.filebtn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 14px;border-radius:999px;background:var(--lilac);font-weight:700;font-size:14px;cursor:pointer;margin-top:8px}
+.filebtn input{display:none}
+.acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:18px}
+.acts .sp{flex:1}
+.hist{margin-top:16px;max-height:220px;overflow:auto}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 12px 10px 18px;border-radius:999px;display:flex;gap:12px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.3);z-index:9;max-width:92vw}
+.toast[hidden]{display:none}.toast button{background:var(--sun);border:0;border-radius:999px;min-height:36px;padding:0 14px;font-weight:800;cursor:pointer}
+.note{font-size:13px;color:var(--soft);margin-top:24px}
+@media(max-width:820px){.top,.cal-wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.ringbox{justify-content:center;text-align:center}.msg{max-width:none;width:100%}.shelf{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.dlg .row3{grid-template-columns:90px minmax(0,1fr)}.day{border-radius:9px;font-size:14px}.day small{display:none}.cal{gap:4px}}
+</style>
+</head>
+<body>
+<!-- ===== Tela de login ===== -->
+<section class="band hero" id="auth" hidden style="min-height:100vh;display:grid;place-items:center">
+  <form class="log" id="authform" style="width:min(420px,100%)" autocomplete="on">
+    <h2 style="margin-bottom:6px">Diário de leitura</h2>
+    <p class="hint" style="margin:0 0 6px">Entre para ver sua estante em qualquer aparelho.</p>
+    <label for="a-email">Email</label><input id="a-email" type="email" autocomplete="email" required>
+    <label for="a-pass">Senha</label><input id="a-pass" type="password" autocomplete="current-password" minlength="6" required>
+    <button class="btn full" type="submit">Entrar</button>
+    <button class="btn ghost full" type="button" id="a-signup" style="margin-top:8px">Criar conta</button>
+    <p class="hint" id="a-msg" role="status"></p>
+  </form>
+</section>
+<style>#auth[hidden],#app[hidden]{display:none!important}</style>
+
+<!-- ===== Aplicativo ===== -->
+<div id="app" hidden>
+<header class="band hero"><div class="wrap">
+  <h1>Diário de leitura da Maheli</h1>
+  <p class="sub" id="today-label">Hoje</p>
+  <div class="top">
+    <div>
+      <div class="ringbox">
+        <div class="ring" aria-label="Progresso de hoje">
+          <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="12"/><circle id="arc" class="arc" cx="60" cy="60" r="52" fill="none" stroke="#ffc83d" stroke-width="12" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>
+          <div class="c"><b id="today-pages">0</b><small id="today-goal">de 30 páginas hoje</small></div>
+        </div>
+        <p class="msg" id="msg">Bora começar? Cada página conta.</p>
+      </div>
+      <div class="stats">
+        <div class="stat hot"><b id="s-streak">0 dias</b><span>sequência atual</span></div>
+        <div class="stat"><b id="s-best">0 dias</b><span>melhor sequência</span></div>
+        <div class="stat"><b id="s-month">0</b><span>páginas neste mês</span></div>
+        <div class="stat"><b id="s-done">0</b><span>livros terminados</span></div>
+      </div>
+    </div>
+    <form class="log" id="logform" autocomplete="off">
+      <h3>Registrar leitura</h3>
+      <label for="l-book">Livro</label>
+      <select id="l-book" required></select>
+      <div class="seg" role="group" aria-label="Como registrar">
+        <button type="button" data-mode="pages" class="on">Li X páginas</button>
+        <button type="button" data-mode="upto">Parei na página</button>
+      </div>
+      <div class="row">
+        <div><label for="l-num" id="l-num-lab">Páginas lidas</label><input id="l-num" type="number" inputmode="numeric" min="1" required></div>
+        <div><label for="l-date">Data</label><input id="l-date" type="date" required></div>
+      </div>
+      <p class="hint" id="l-hint"></p>
+      <button class="btn full" type="submit">Salvar leitura</button>
+    </form>
+  </div>
+</div></header>
+
+<section class="band"><div class="wrap">
+  <div class="head">
+    <div><h2>Minha estante</h2><p>Toque num livro para editar, ver o histórico ou trocar a capa.</p></div>
+    <div class="tabs" id="filter"><button data-f="all" class="on">Todos</button><button data-f="reading">Lendo</button><button data-f="done">Terminados</button></div>
+  </div>
+  <div class="shelf" id="shelf"></div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <div class="head">
+    <div><h2>Calendário de leitura</h2><p>Cada dia dourado é uma meta batida. Toque num dia para ver ou corrigir.</p></div>
+    <div class="calnav"><button id="prev" aria-label="Mês anterior">‹</button><strong id="mlabel"></strong><button id="next" aria-label="Próximo mês">›</button></div>
+  </div>
+  <div class="cal-wrap">
+    <div>
+      <div class="cal" id="cal"></div>
+      <div class="legend"><span><i style="background:var(--lilac)"></i>nada</span><span><i style="background:#f6e7c1"></i>começou</span><span><i style="background:var(--sun2)"></i>mais da metade</span><span><i style="background:var(--sun)"></i>meta batida</span></div>
+    </div>
+    <div class="panel" id="daypanel"></div>
+  </div>
+  <div class="panel" id="localbox" hidden style="margin-top:20px"><b>Encontrei leituras salvas neste aparelho.</b> Quer trazer para a sua conta?<br><button type="button" class="btn" id="localbtn" style="margin-top:10px">Trazer para a nuvem</button></div>
+  <p class="note" id="savenote">Carregando seus dados…</p>
+  <div class="acts" style="justify-content:flex-start;margin-top:10px"><button type="button" class="btn ghost" id="bk-export">Baixar backup</button><label class="filebtn" style="margin-top:0;min-height:46px;padding:0 22px">Restaurar backup<input type="file" id="bk-import" accept="application/json,.json"></label><button type="button" class="btn ghost" id="logout">Sair</button></div>
+  <div style="margin-top:8px"><label for="goal" style="display:inline">Meta diária:</label> <input id="goal" type="number" min="1" style="width:90px;display:inline-block;min-height:40px;padding:6px 10px"> páginas</div>
+</div></section>
+
+<dialog id="bookdlg"><form class="dlg" id="bookform" method="dialog">
+  <h2 id="bk-title">Novo livro</h2>
+  <div class="row3" style="margin-top:14px">
+    <div><div class="pv" id="bk-pv"></div>
+      <label class="filebtn">Escolher capa<input type="file" id="bk-file" accept="image/*"></label>
+      <button type="button" class="btn danger" id="bk-nocover" style="min-height:36px;font-size:13px">Tirar capa</button></div>
+    <div>
+      <label for="bk-name">Título</label><input id="bk-name" required>
+      <label for="bk-author">Autor(a)</label><input id="bk-author">
+      <div class="row"><div><label for="bk-total">Total de páginas</label><input id="bk-total" type="number" min="1" inputmode="numeric" required></div>
+      <div><label for="bk-base">Já estava na pág.</label><input id="bk-base" type="number" min="0" inputmode="numeric" placeholder="0"></div></div>
+      <label for="bk-url">Ou cole o link da imagem da capa</label><input id="bk-url" type="url" placeholder="https://...">
+      <p class="drop">Para a capa: tire uma foto do livro, escolha uma imagem salva ou cole uma imagem copiada (Ctrl+V).</p>
+    </div>
+  </div>
+  <div class="hist" id="bk-hist"></div>
+  <div class="acts"><button type="button" class="btn danger" id="bk-del">Remover livro</button><span class="sp"></span><button type="button" class="btn ghost" id="bk-cancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+</form></dialog>
+
+<dialog id="entdlg"><form class="dlg" id="entform" method="dialog">
+  <h2>Editar leitura</h2>
+  <label for="e-book">Livro</label><select id="e-book"></select>
+  <div class="row"><div><label for="e-pages">Páginas lidas</label><input id="e-pages" type="number" min="1" inputmode="numeric" required></div>
+  <div><label for="e-date">Data</label><input id="e-date" type="date" required></div></div>
+  <div class="acts"><button type="button" class="btn danger" id="e-del">Apagar</button><span class="sp"></span><button type="button" class="btn ghost" id="e-cancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
+</form></dialog>
+
+</div><!-- /#app -->
+
+<div class="toast" id="toast" hidden><span id="toast-t"></span><button id="toast-u" hidden>Desfazer</button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+{
+/* =========================================================
+   Configuração do Supabase (chave publicável: pode ficar no navegador;
+   a segurança vem das regras RLS do banco)
+   ========================================================= */
+const SUPABASE_URL='https://xwldstswbebrrfnsfnsz.supabase.co';
+const SUPABASE_KEY='sb_publishable_3zuGV6oy8yDzVotu8OktWw_gaUxt88g';
+const sb=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const todayS=()=>ymd(new Date());
+const uuid=()=>crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16));
+const MON=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const fmtLong=s=>parse(s).toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'});
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const plural=(n,a,b)=>n+' '+(n===1?a:b);
+const okImg=u=>typeof u==='string'&&/^(data:image\/|https:\/\/)/.test(u);
+const PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+
+/* ---------- estado ---------- */
+let S={books:[],logs:[],goal:30,lastBook:null};
+let user=null,mode='pages',filter='all',selDay=todayS(),viewM=new Date();viewM.setDate(1);
+let editBook=null,pendCover=undefined,editEnt=null;
+function note(t){$('#savenote').textContent=t}
+
+/* =========================================================
+   Camada de dados (Supabase)
+   ========================================================= */
+const toBook=r=>({id:r.id,title:r.title,author:r.author||'',total:r.total_pages,base:r.start_page||0,cover:r.cover_url||null});
+const fromBook=b=>({id:b.id,title:b.title,author:b.author||null,total_pages:b.total,start_page:b.base||0,cover_url:b.cover||null});
+const toLog=r=>({id:r.id,book:r.book_id,date:r.read_on,pages:r.pages});
+const fromLog=l=>({id:l.id,book_id:l.book,read_on:l.date,pages:l.pages});
+
+async function run(p,msg){const {error}=await p;if(error){console.error(error);toast((msg||'Não consegui salvar')+'. Recarregando seus dados…');await loadAll();return false}
+  note('Tudo salvo na nuvem. Conectada como '+user.email+'.');return true}
+async function loadAll(){
+  const [b,l,s]=await Promise.all([
+    sb.from('books').select('*').order('created_at'),
+    sb.from('reading_logs').select('id,book_id,read_on,pages').order('read_on'),
+    sb.from('reading_settings').select('*').maybeSingle()]);
+  if(b.error||l.error||s.error){note('Não consegui carregar seus dados. Verifique a internet e recarregue a página.');return}
+  S.books=b.data.map(toBook);S.logs=l.data.map(toLog);
+  S.goal=s.data?s.data.daily_goal:30;S.lastBook=s.data?s.data.last_book_id:null;
+  note('Tudo salvo na nuvem. Conectada como '+user.email+'.');render();offerLocal()}
+const saveSettings=()=>run(sb.from('reading_settings').upsert({user_id:user.id,daily_goal:S.goal,last_book_id:S.lastBook}));
+async function uploadCover(bookId,dataUrl){
+  const blob=await (await fetch(dataUrl)).blob();
+  const path=user.id+'/'+bookId+'-'+Date.now()+'.jpg';
+  const {error}=await sb.storage.from('covers').upload(path,blob,{contentType:'image/jpeg',upsert:true});
+  if(error)throw error;return sb.storage.from('covers').getPublicUrl(path).data.publicUrl}
+
+/* ---------- cálculos ---------- */
+function totals(){const m={};for(const l of S.logs)m[l.date]=(m[l.date]||0)+l.pages;return m}
+function readOf(b){return (b.base||0)+S.logs.filter(l=>l.book===b.id).reduce((a,l)=>a+l.pages,0)}
+function streaks(t){const g=S.goal;let cur=0,d=new Date();if((t[ymd(d)]||0)<g)d.setDate(d.getDate()-1);
+  while((t[ymd(d)]||0)>=g){cur++;d.setDate(d.getDate()-1)}
+  const days=Object.keys(t).filter(k=>t[k]>=g).sort();let best=0,run=0,prev=null;
+  for(const k of days){const p=prev&&parse(prev);if(p)p.setDate(p.getDate()+1);run=(p&&ymd(p)===k)?run+1:1;best=Math.max(best,run);prev=k}
+  return{cur,best:Math.max(best,cur)}}
+function hue(s){let h=0;for(const c of String(s))h=(h*31+c.charCodeAt(0))%360;return h}
+function coverHTML(b,img){img=img===undefined?b.cover:img;
+  if(okImg(img))return '<img alt="" src="'+esc(img)+'">';
+  const h=hue(b.title);return '<div class="gen" style="background:linear-gradient(160deg,hsl('+h+' 45% 38%),hsl('+((h+40)%360)+' 50% 22%))"><b>'+esc(b.title)+'</b><span>'+esc(b.author||'')+'</span></div>'}
+
+/* =========================================================
+   Desenho da tela
+   ========================================================= */
+function render(){const t=totals(),today=todayS(),tp=t[today]||0,g=S.goal;
+  $('#today-label').textContent='Hoje é '+fmtLong(today);
+  $('#today-pages').textContent=tp;$('#today-goal').textContent='de '+g+' páginas hoje';
+  $('#arc').style.strokeDashoffset=326.7*(1-Math.min(tp/g,1));
+  const {cur,best}=streaks(t);
+  $('#msg').textContent=tp>=g?(tp>=g*2?'Que dia! Você leu o dobro da meta.':'Meta batida! Amanhã tem mais.'):tp>0?'Faltam só '+plural(g-tp,'página','páginas')+'. Você consegue!':cur>0?'Leia hoje para manter a sequência de '+plural(cur,'dia','dias')+'.':'Bora começar? Cada página conta.';
+  $('#s-streak').textContent=plural(cur,'dia','dias');$('#s-best').textContent=plural(best,'dia','dias');
+  const mk=today.slice(0,7);$('#s-month').textContent=Object.keys(t).filter(k=>k.startsWith(mk)).reduce((a,k)=>a+t[k],0);
+  $('#s-done').textContent=S.books.filter(b=>readOf(b)>=b.total).length;
+  $('#goal').value=g;
+  renderSelect();renderShelf();renderCal(t);renderDay(t)}
+function renderSelect(){const sel=$('#l-book'),cur=sel.value;const list=S.books.filter(b=>readOf(b)<b.total).concat(S.books.filter(b=>readOf(b)>=b.total));
+  sel.innerHTML=list.length?list.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+(readOf(b)>=b.total?' (terminado)':'')+'</option>').join(''):'<option value="">Adicione um livro primeiro</option>';
+  if(list.some(b=>b.id===cur))sel.value=cur;else if(S.lastBook&&list.some(b=>b.id===S.lastBook))sel.value=S.lastBook;
+  $('#e-book').innerHTML=S.books.map(b=>'<option value="'+esc(b.id)+'">'+esc(b.title)+'</option>').join('');hint()}
+function renderShelf(){const bs=S.books.filter(b=>{const d=readOf(b)>=b.total;return filter==='all'||(filter==='done'?d:!d)});
+  let h=bs.map(b=>{const r=Math.min(readOf(b),b.total),p=Math.round(r/b.total*100);return '<button class="book" data-id="'+esc(b.id)+'"><div class="cover">'+coverHTML(b)+(p>=100?'<span class="done-tag">Terminado</span>':'')+'</div><h3>'+esc(b.title)+'</h3><div class="au">'+esc(b.author||'')+'</div><div class="bar"><i style="width:'+p+'%"></i></div><div class="pc">'+r+' de '+b.total+' págs · '+p+'%</div></button>'}).join('');
+  if(!S.books.length)h='<div class="empty"><h3 style="color:var(--ink)">Sua estante está vazia</h3>Adicione o livro que você está lendo agora, com a capa, e comece a registrar as páginas de cada dia.</div>';
+  else if(!bs.length)h='<div class="empty">Nenhum livro aqui ainda.</div>';
+  $('#shelf').innerHTML=h+'<button class="add" id="addbook">+ Adicionar livro</button>'}
+function renderCal(t){const y=viewM.getFullYear(),m=viewM.getMonth();$('#mlabel').textContent=cap(MON[m])+' de '+y;
+  const first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),g=S.goal,today=todayS();
+  let h=['D','S','T','Q','Q','S','S'].map(d=>'<div class="dow">'+d+'</div>').join('');
+  for(let i=0;i<first;i++)h+='<div class="day blank"></div>';
+  for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),v=t[k]||0,lv=v>=g?3:v>=g/2?2:v>0?1:0;
+    h+='<button class="day'+(lv?' l'+lv:'')+(k===today?' today':'')+(k===selDay?' sel':'')+'" data-d="'+k+'" aria-label="'+d+' de '+MON[m]+': '+v+' páginas">'+d+(v?'<small>'+v+'</small>':'')+'</button>'}
+  $('#cal').innerHTML=h}
+function renderDay(t){const es=S.logs.filter(l=>l.date===selDay),v=t[selDay]||0,g=S.goal;
+  const bk=id=>S.books.find(b=>b.id===id);
+  $('#daypanel').innerHTML='<h3>'+esc(cap(fmtLong(selDay)))+'</h3><p style="margin:4px 0 8px;color:var(--soft)">'+(v>=g?'Meta batida com '+v+' páginas.':v?v+' de '+g+' páginas.':'Nenhuma leitura registrada.')+'</p>'+
+   es.map(l=>{const b=bk(l.book);return '<div class="entry"><div class="t">'+esc(b?b.title:'Livro removido')+'<div>'+esc(b&&b.author||'')+'</div></div><b>'+l.pages+' págs</b><button class="ico" data-e="'+esc(l.id)+'" aria-label="Editar">'+PEN+'</button></div>'}).join('')+
+   '<button class="btn ghost full" id="logday">Registrar leitura neste dia</button>'}
+function hint(){const b=S.books.find(x=>x.id===$('#l-book').value);const n=+$('#l-num').value;
+  if(!b){$('#l-hint').textContent='';return}const r=readOf(b);
+  $('#l-hint').textContent=mode==='upto'&&n>r?'Vai contar '+plural(n-r,'página','páginas')+' (você estava na pág. '+r+').':'Você está na pág. '+r+' de '+b.total+'.'}
+
+/* ---------- aviso com desfazer ---------- */
+let tt,undoFn=null;
+function toast(msg,undo){$('#toast-t').textContent=msg;undoFn=undo||null;$('#toast-u').hidden=!undo;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>{$('#toast').hidden=true;undoFn=null},6000)}
+$('#toast-u').onclick=()=>{if(undoFn)undoFn();undoFn=null;$('#toast').hidden=true};
+
+/* =========================================================
+   Registrar leitura
+   ========================================================= */
+$('#l-date').value=todayS();
+document.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;document.querySelectorAll('.seg button').forEach(x=>x.classList.toggle('on',x===b));$('#l-num-lab').textContent=mode==='upto'?'Parei na página':'Páginas lidas';hint()});
+$('#l-book').onchange=hint;$('#l-num').oninput=hint;
+$('#logform').onsubmit=async e=>{e.preventDefault();const b=S.books.find(x=>x.id===$('#l-book').value);if(!b){openBook();return}
+  let n=Math.round(+$('#l-num').value);if(mode==='upto')n=n-readOf(b);
+  if(!(n>0)){toast(mode==='upto'?'Essa página é antes de onde você estava.':'Coloque quantas páginas leu.');return}
+  const date=$('#l-date').value||todayS();const before=streaks(totals()).cur;
+  const ent={id:uuid(),book:b.id,date,pages:n};S.logs.push(ent);const changedBook=S.lastBook!==b.id;S.lastBook=b.id;
+  $('#l-num').value='';selDay=date;viewM=parse(date);viewM.setDate(1);render();
+  const after=streaks(totals()).cur;
+  toast(readOf(b)>=b.total?'Você terminou "'+b.title+'"! Parabéns!':after>before?'Sequência de '+plural(after,'dia','dias')+'!':'+'+n+' páginas registradas.',async()=>{S.logs=S.logs.filter(l=>l.id!==ent.id);render();await run(sb.from('reading_logs').delete().eq('id',ent.id))});
+  if(await run(sb.from('reading_logs').insert(fromLog(ent)))&&changedBook)saveSettings()};
+
+/* =========================================================
+   Livro: adicionar, editar, remover, capa
+   ========================================================= */
+function pv(){const b={title:$('#bk-name').value||'Título',author:$('#bk-author').value};
+  const img=pendCover!==undefined?pendCover:(editBook&&editBook.cover);$('#bk-pv').innerHTML=coverHTML(b,img||null)}
+function openBook(b){editBook=b||null;pendCover=undefined;$('#bk-title').textContent=b?'Editar livro':'Novo livro';
+  $('#bk-name').value=b?b.title:'';$('#bk-author').value=b?b.author||'':'';$('#bk-total').value=b?b.total:'';$('#bk-base').value=b&&b.base?b.base:'';
+  $('#bk-del').hidden=!b;$('#bk-file').value='';$('#bk-url').value='';
+  const hs=b?S.logs.filter(l=>l.book===b.id).sort((a,c)=>c.date.localeCompare(a.date)):[];
+  $('#bk-hist').innerHTML=hs.length?'<h3>Histórico</h3>'+hs.map(l=>'<div class="entry"><div class="t">'+esc(parse(l.date).toLocaleDateString('pt-BR'))+'</div><b>'+l.pages+' págs</b><button type="button" class="ico" data-e="'+esc(l.id)+'" aria-label="Editar">'+PEN+'</button></div>').join(''):'';
+  pv();$('#bookdlg').showModal()}
+$('#bk-url').oninput=()=>{const u=$('#bk-url').value.trim();if(/^https:\/\/\S+$/.test(u)){pendCover=u;pv()}else if(!u&&typeof pendCover==='string'&&pendCover.startsWith('https://')){pendCover=undefined;pv()}};
+$('#bk-name').oninput=pv;$('#bk-author').oninput=pv;
+$('#bk-cancel').onclick=()=>$('#bookdlg').close();
+$('#bk-nocover').onclick=()=>{pendCover=null;$('#bk-url').value='';pv()};
+async function toDataURL(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});
+  const W=400,s=Math.min(1,W/img.naturalWidth),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);
+  c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82)}finally{URL.revokeObjectURL(url)}}
+async function takeFile(f){if(!f||!/^image\//.test(f.type))return;try{pendCover=await toDataURL(f);$('#bk-url').value='';pv()}catch(e){toast('Não consegui abrir essa imagem.')}}
+$('#bk-file').onchange=e=>takeFile(e.target.files[0]);
+document.addEventListener('paste',e=>{if(!$('#bookdlg').open)return;for(const it of e.clipboardData.items)if(it.type.startsWith('image/')){takeFile(it.getAsFile());e.preventDefault();break}});
+$('#bookdlg').addEventListener('dragover',e=>e.preventDefault());
+$('#bookdlg').addEventListener('drop',e=>{e.preventDefault();takeFile(e.dataTransfer.files[0])});
+$('#bookform').onsubmit=async e=>{e.preventDefault();const title=$('#bk-name').value.trim(),total=Math.round(+$('#bk-total').value);if(!title||!(total>0))return;
+  const isNew=!editBook,b=editBook||{id:uuid(),cover:null};
+  b.title=title;b.author=$('#bk-author').value.trim();b.total=total;b.base=Math.max(0,Math.round(+$('#bk-base').value||0));
+  const pc=pendCover;$('#bookdlg').close();
+  if(pc!==undefined)b.cover=pc||null; // uma imagem nova (data URL) é enviada ao Storage logo abaixo
+  if(isNew){S.books.push(b);S.lastBook=b.id}render();
+  if(pc&&pc.startsWith('data:')){note('Enviando a capa…');try{b.cover=await uploadCover(b.id,pc)}catch(err){console.error(err);b.cover=null;toast('Não consegui enviar a capa. Tente de novo.')}render()}
+  const ok=await run(isNew?sb.from('books').insert(fromBook(b)):sb.from('books').update(fromBook(b)).eq('id',b.id));
+  if(ok&&isNew){saveSettings();toast('"'+title+'" está na estante.')}};
+$('#bk-del').onclick=async()=>{const b=editBook;if(!b)return;const logs=S.logs.filter(l=>l.book===b.id),idx=S.books.indexOf(b);
+  S.books.splice(idx,1);S.logs=S.logs.filter(l=>l.book!==b.id);if(S.lastBook===b.id)S.lastBook=null;$('#bookdlg').close();render();
+  toast('"'+b.title+'" foi removido.',async()=>{S.books.splice(idx,0,b);S.logs.push(...logs);render();
+    if(await run(sb.from('books').insert(fromBook(b)))&&logs.length)await run(sb.from('reading_logs').insert(logs.map(fromLog)))});
+  await run(sb.from('books').delete().eq('id',b.id))};
+
+/* ---------- editar um registro ---------- */
+function openEnt(id){const l=S.logs.find(x=>x.id===id);if(!l)return;editEnt=l;$('#e-book').value=l.book;$('#e-pages').value=l.pages;$('#e-date').value=l.date;if($('#bookdlg').open)$('#bookdlg').close();$('#entdlg').showModal()}
+$('#e-cancel').onclick=()=>$('#entdlg').close();
+$('#entform').onsubmit=async e=>{e.preventDefault();const n=Math.round(+$('#e-pages').value);if(!editEnt||!(n>0))return;const l=editEnt;
+  l.book=$('#e-book').value;l.pages=n;l.date=$('#e-date').value||l.date;$('#entdlg').close();render();
+  await run(sb.from('reading_logs').update({book_id:l.book,pages:l.pages,read_on:l.date}).eq('id',l.id))};
+$('#e-del').onclick=async()=>{const l=editEnt;if(!l)return;S.logs=S.logs.filter(x=>x!==l);$('#entdlg').close();render();
+  toast('Leitura apagada.',async()=>{S.logs.push(l);render();await run(sb.from('reading_logs').insert(fromLog(l)))});
+  await run(sb.from('reading_logs').delete().eq('id',l.id))};
+
+/* ---------- cliques gerais ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+  if(t.id==='addbook')openBook();
+  else if(t.classList.contains('book'))openBook(S.books.find(b=>b.id===t.dataset.id));
+  else if(t.dataset.e)openEnt(t.dataset.e);
+  else if(t.dataset.d){selDay=t.dataset.d;render()}
+  else if(t.dataset.f){filter=t.dataset.f;document.querySelectorAll('#filter button').forEach(x=>x.classList.toggle('on',x===t));renderShelf()}
+  else if(t.id==='logday'){$('#l-date').value=selDay;$('#l-num').focus();$('#logform').scrollIntoView({behavior:'smooth',block:'center'})}});
+$('#prev').onclick=()=>{viewM.setMonth(viewM.getMonth()-1);render()};
+$('#next').onclick=()=>{viewM.setMonth(viewM.getMonth()+1);render()};
+$('#goal').onchange=()=>{const g=Math.round(+$('#goal').value);if(g>0&&g!==S.goal){S.goal=g;render();saveSettings()}};
+
+/* =========================================================
+   Backup: baixar e restaurar (também traz dados da versão antiga)
+   ========================================================= */
+$('#bk-export').onclick=()=>{const blob=new Blob([JSON.stringify({app:'diario-leitura',v:2,S},null,1)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='diario-de-leitura-'+todayS()+'.json';document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Backup baixado.')};
+async function importData(j){
+  if(!j||!j.S||!Array.isArray(j.S.books)||!Array.isArray(j.S.logs))throw new Error('formato');
+  const oldCovers=j.covers||{},map={},books=[];
+  note('Importando…');
+  for(const ob of j.S.books){const total=Math.round(+ob.total);if(!ob.title||!(total>0))continue;
+    const b={id:uuid(),title:String(ob.title).slice(0,300),author:String(ob.author||'').slice(0,300),total,base:Math.max(0,Math.round(+ob.base||0)),cover:null};
+    const c=ob.cover||oldCovers[ob.id];
+    if(okImg(c))b.cover=c.startsWith('https://')?c:await uploadCover(b.id,c).catch(()=>null);
+    map[ob.id]=b.id;books.push(b)}
+  const logs=j.S.logs.filter(l=>map[l.book]&&+l.pages>0&&/^\d{4}-\d\d-\d\d$/.test(l.date)).map(l=>({id:uuid(),book:map[l.book],date:l.date,pages:Math.round(+l.pages)}));
+  if(books.length&&!await run(sb.from('books').insert(books.map(fromBook)),'Não consegui importar os livros'))return;
+  if(logs.length&&!await run(sb.from('reading_logs').insert(logs.map(fromLog)),'Não consegui importar as leituras'))return;
+  if(+j.S.goal>0){S.goal=Math.round(+j.S.goal);await saveSettings()}
+  await loadAll();toast(plural(books.length,'livro importado','livros importados')+' e '+plural(logs.length,'leitura','leituras')+'.')}
+$('#bk-import').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{await importData(JSON.parse(await f.text()))}catch(err){toast('Esse arquivo não parece um backup do diário.')}};
+const LS='maheli-leitura-v1';
+function offerLocal(){let j=null;try{j=JSON.parse(localStorage.getItem(LS)||'null')}catch(e){}
+  const has=j&&j.S&&j.S.books&&j.S.books.length&&!S.books.length;$('#localbox').hidden=!has;
+  $('#localbtn').onclick=async()=>{$('#localbox').hidden=true;try{await importData(j);localStorage.removeItem(LS)}catch(e){toast('Não consegui trazer os dados deste aparelho.')}}}
+
+/* =========================================================
+   Login
+   ========================================================= */
+function showAuth(on){$('#auth').hidden=!on;$('#app').hidden=on}
+async function authSubmit(signup){const email=$('#a-email').value.trim(),password=$('#a-pass').value;
+  if(!email||password.length<6){$('#a-msg').textContent='Coloque seu email e uma senha com pelo menos 6 caracteres.';return}
+  $('#a-msg').textContent=signup?'Criando sua conta…':'Entrando…';
+  const r=signup?await sb.auth.signUp({email,password,options:{emailRedirectTo:location.href.split('#')[0]}}):await sb.auth.signInWithPassword({email,password});
+  if(r.error){$('#a-msg').textContent=/Invalid login/i.test(r.error.message)?'Email ou senha incorretos.':/not confirmed/i.test(r.error.message)?'Confirme seu email pelo link que enviamos e tente de novo.':/already registered/i.test(r.error.message)?'Esse email já tem conta. Use "Entrar".':'Não deu certo: '+r.error.message;return}
+  if(signup&&!r.data.session)$('#a-msg').textContent='Conta criada! Abra o email que enviamos, confirme e depois entre aqui.'}
+$('#authform').onsubmit=e=>{e.preventDefault();authSubmit(false)};
+$('#a-signup').onclick=()=>authSubmit(true);
+$('#logout').onclick=()=>sb.auth.signOut();
+
+sb.auth.onAuthStateChange((ev,session)=>{const u=session&&session.user;
+  if(u&&(!user||user.id!==u.id)){user=u;showAuth(false);note('Carregando seus dados…');setTimeout(loadAll,0)}
+  else if(!u){user=null;S={books:[],logs:[],goal:30,lastBook:null};showAuth(true);$('#a-msg').textContent=''}});
+
+let lastDay=todayS();setInterval(()=>{if(todayS()!==lastDay){lastDay=todayS();$('#l-date').value=lastDay;if(user)render()}},60000);
+}
+</script>
+</body>
+</html>
