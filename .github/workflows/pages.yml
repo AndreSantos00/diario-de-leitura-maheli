@@ -32,11 +32,30 @@ jobs:
           done
 
       - name: Garantir que nenhuma chave secreta foi enviada
+        # Procura chaves reais (não menções em comentários). A pasta vendor/ é código de terceiros.
         run: |
-          if grep -rEn 'service_role|sb_secret_|-----BEGIN' site/ supabase/; then
-            echo "::error::Encontrei algo que parece uma chave secreta. Remova antes de publicar."
-            exit 1
-          fi
+          python3 - <<'PY'
+          import base64, json, pathlib, re, sys
+          achados = []
+          for f in pathlib.Path(".").rglob("*"):
+              if not f.is_file() or ".git" in f.parts or "vendor" in f.parts:
+                  continue
+              texto = f.read_text(errors="ignore")
+              if re.search(r"sb_secret_[A-Za-z0-9_-]{16,}", texto):
+                  achados.append(f"{f}: chave sb_secret_")
+              if re.search(r"-----BEGIN [A-Z ]*PRIVATE KEY-----", texto):
+                  achados.append(f"{f}: chave privada")
+              for jwt in re.findall(r"eyJ[\w-]+\.(eyJ[\w-]+)\.[\w-]+", texto):
+                  try:
+                      dados = json.loads(base64.urlsafe_b64decode(jwt + "=" * (-len(jwt) % 4)))
+                  except Exception:
+                      continue
+                  if dados.get("role") == "service_role":
+                      achados.append(f"{f}: JWT service_role")
+          for a in achados:
+              print(f"::error::Possível chave secreta em {a}")
+          sys.exit(1 if achados else 0)
+          PY
 
       - name: Garantir que a página só carrega scripts do próprio site
         run: |
