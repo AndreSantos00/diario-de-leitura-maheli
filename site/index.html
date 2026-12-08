@@ -162,6 +162,16 @@
       <p class="drop">Para a capa: busque acima, tire uma foto do livro, escolha uma imagem salva ou cole uma imagem copiada (Ctrl+V).</p>
     </div>
   </div>
+  <section class="readbox" id="bk-readbox" hidden>
+    <h3>Ler este livro</h3>
+    <div class="pdfrow">
+      <span class="pdfst" id="bk-pdfst"></span>
+      <button type="button" class="btn sm" id="bk-pdfopen" hidden>Abrir meu PDF</button>
+      <label class="filebtn" id="bk-pdflbl">Anexar PDF<input type="file" id="bk-pdf" accept="application/pdf"></label>
+      <button type="button" class="btn danger sm" id="bk-pdfdel" hidden>Tirar PDF</button>
+    </div>
+    <div id="bk-read"></div>
+  </section>
   <div class="hist" id="bk-hist"></div>
   <div class="acts"><button type="button" class="btn danger" id="bk-del">Remover livro</button><span class="sp"></span><button type="button" class="btn ghost" id="bk-cancel">Cancelar</button><button class="btn" type="submit">Salvar</button></div>
 </form></dialog>
@@ -179,6 +189,7 @@
       <p class="hint dark" id="acd-st"></p>
     </div>
   </div>
+  <section class="readbox" id="acd-read" aria-label="Onde ler"></section>
   <div class="acts"><button type="button" class="btn ghost" id="acd-close">Fechar</button><span class="sp"></span><button type="button" class="btn ghost" id="acd-want">Quero ler</button><button type="button" class="btn" id="acd-start">Começar a ler</button></div>
 </div></dialog>
 

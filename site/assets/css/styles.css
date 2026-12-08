@@ -199,3 +199,16 @@ dialog{max-height:92vh;overflow:auto}
 .rcard .cv{width:76px}
 .add-cv .gen{align-items:center;justify-content:center;text-align:center}.add-cv .gen b{font-size:34px}.add-cv .gen span{display:none}
 .mine{display:inline-block;margin-top:4px;font-size:12px;font-weight:800;color:var(--plum);background:var(--sun2);border-radius:999px;padding:2px 8px}
+
+/* ---------- Onde ler / PDF ---------- */
+.readbox{margin-top:18px;padding:14px 16px;border-radius:16px;background:var(--lilac)}
+.readbox h3{margin:0 0 8px}
+.readbox .badge{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.badge.free{background:#cdeccd;color:#174d17}.badge.paid{background:var(--sun2);color:var(--plum)}
+.readbox p{margin:6px 0;font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a,.links button{display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:14px;text-decoration:none;border:1px solid var(--line);cursor:pointer}
+.links a:hover,.links button:hover{filter:brightness(.96)}
+.links .mypdf{background:var(--sun);color:#2b1a00;border:0}
+.pdfrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pdfrow .filebtn{margin-top:0;background:var(--card)}
+.pdfst{font-size:14px;font-weight:700;flex:1 1 100%}

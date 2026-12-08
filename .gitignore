@@ -17,3 +17,4 @@ dump*.sql
 supabase/.temp/
 supabase/.branches/
 supabase/.env
+*.pdf
