@@ -72,7 +72,7 @@ const removePdf=path=>path?sb.storage.from('pdfs').remove([path]):null;
 /* ---------- onde ler (só fontes legais) ---------- */
 const enc=encodeURIComponent;
 const lnk=(href,txt)=>'<a href="'+esc(href)+'" target="_blank" rel="noopener noreferrer">'+esc(txt)+'</a>';
-function readHTML(title,author,x,mine){const q=(title+' '+(author||'')).trim();let h='';
+function readHTML(title,author,x,mine,noTop){const q=(title+' '+(author||'')).trim();let h='';
   const eb=x&&EB[x.k];
   if(x&&x.dp)h+='<span class="badge free">Domínio público: leitura gratuita</span><p>A obra é livre no Brasil porque o autor morreu há mais de 70 anos. Algumas traduções em português ainda são protegidas, então o texto gratuito pode estar no idioma original ou em inglês.</p>'
     +'<div class="links">'+lnk('https://pt.wikisource.org/w/index.php?search='+enc(q),'Wikisource (português)')
@@ -85,8 +85,10 @@ function readHTML(title,author,x,mine){const q=(title+' '+(author||'')).trim();l
   else h+='<p>Procure uma versão on-line ou anexe o seu PDF.</p><div class="links">'+lnk('https://www.google.com/search?tbm=bks&q='+enc(q),'Google Livros')
     +lnk('https://openlibrary.org/search?q='+enc(q)+'&mode=ebooks','Open Library')+lnk('https://pt.wikisource.org/w/index.php?search='+enc(q),'Wikisource')+'</div>';
   let top='';if(eb)top+='<a class="readnow" href="ler.html?k='+esc(x.k)+'">📖 Ler agora no diário <small>'+esc(LANG[eb.lang]||'')+'</small></a>';
+  const au=x&&window.AUDIO&&window.AUDIO[x.k];
+  if(au)top+='<a class="readnow listen" href="ouvir.html?k='+esc(x.k)+'">🎧 Ouvir audiolivro <small>'+esc(LANG[au.lang]||'')+' · '+String(au.h).replace('.',',')+' h</small></a>';
   if(mine&&mine.pdf)top+='<a class="readnow alt" href="ler.html?b='+esc(mine.id)+'">📄 Abrir meu PDF no leitor</a>';
-  if(top)h='<div class="links">'+top+'</div>'+h;
+  if(top&&!noTop)h='<div class="links">'+top+'</div>'+h;
   return h}
 
 /* ---------- cálculos ---------- */
@@ -246,8 +248,9 @@ function drawRead(){const b=editBook;$('#bk-readbox').hidden=!b;if(!b)return;
   const x=b.key?ACV.livros.find(v=>v.k===b.key):null;
   $('#bk-pdfst').textContent=b.pdf?'PDF anexado a este livro (só você vê).':'Nenhum PDF anexado. Ele fica guardado só para você.';
   $('#bk-pdfopen').hidden=!b.pdf;$('#bk-pdfdel').hidden=!b.pdf;$('#bk-pdflbl').firstChild.textContent=b.pdf?'Trocar PDF':'Anexar PDF';$('#bk-pdf').value='';
-  $('#bk-read').innerHTML=readHTML(b.title,b.author,x,null);
-  $('#bk-ebook').hidden=!(x&&EB[x.k]);$('#bk-ebook').href=x?'ler.html?k='+x.k:'#'}
+  $('#bk-read').innerHTML=readHTML(b.title,b.author,x,null,true);
+  $('#bk-ebook').hidden=!(x&&EB[x.k]);$('#bk-ebook').href=x?'ler.html?k='+x.k:'#';
+  const au=x&&window.AUDIO&&window.AUDIO[x.k];$('#bk-audio').hidden=!au;$('#bk-audio').href=au?'ouvir.html?k='+x.k:'#'}
 $('#bk-pdf').onchange=async e=>{const b=editBook,f=e.target.files[0];e.target.value='';if(!b||!f)return;
   if(f.type!=='application/pdf'){toast('Escolha um arquivo PDF.');return}
   if(f.size>PDF_MAX){toast('O PDF passa de 50 MB. Tente uma versão menor.');return}

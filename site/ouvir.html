@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: https://covers.openlibrary.org https://archive.org https://*.archive.org; media-src https://archive.org https://*.archive.org; connect-src 'self' https://archive.org https://xwldstswbebrrfnsfnsz.supabase.co wss://xwldstswbebrrfnsfnsz.supabase.co; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Audiolivro · Diário de leitura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<link rel="stylesheet" href="assets/css/ouvir.css?v=dev">
+</head>
+<body>
+<header class="obar">
+  <a class="obtn" href="./#acervo" aria-label="Voltar ao diário">‹ <span>Diário</span></a>
+  <div class="otitle"><b>Audiolivro</b></div>
+  <span class="obtn ghost" aria-hidden="true"></span>
+</header>
+
+<main class="ouvir">
+  <p class="omsg" id="o-msg" hidden></p>
+
+  <section class="player" id="player" hidden aria-label="Player">
+    <div class="cover" id="o-cover"></div>
+    <div class="meta">
+      <h1 id="o-title"></h1>
+      <p class="by" id="o-author"></p>
+      <p class="now" id="o-now" aria-live="polite"></p>
+    </div>
+
+    <div class="seek">
+      <input type="range" id="o-seek" min="0" max="1000" value="0" step="1" aria-label="Posição no capítulo">
+      <div class="times"><span id="o-cur">0:00</span><span id="o-left">-0:00</span></div>
+    </div>
+
+    <div class="ctrls">
+      <button type="button" class="cb" id="o-prev" aria-label="Capítulo anterior">⏮</button>
+      <button type="button" class="cb" id="o-back" aria-label="Voltar 15 segundos">↺<small>15</small></button>
+      <button type="button" class="cb play" id="o-play" aria-label="Tocar">▶</button>
+      <button type="button" class="cb" id="o-fwd" aria-label="Avançar 30 segundos">↻<small>30</small></button>
+      <button type="button" class="cb" id="o-next" aria-label="Próximo capítulo">⏭</button>
+    </div>
+
+    <div class="opts">
+      <button type="button" class="chip" id="o-rate" aria-label="Velocidade">1×</button>
+      <button type="button" class="chip" id="o-sleep" aria-label="Timer para dormir">☾ Timer</button>
+      <button type="button" class="chip" id="o-q" aria-label="Qualidade do áudio">Alta qualidade</button>
+    </div>
+
+    <div class="book">
+      <div class="bprog" aria-hidden="true"><i id="o-bar"></i></div>
+      <p id="o-total"></p>
+    </div>
+  </section>
+
+  <section class="chapters" id="chapters" hidden aria-label="Capítulos">
+    <h2>Capítulos</h2>
+    <ol id="o-list"></ol>
+  </section>
+
+  <p class="credit" id="o-credit" hidden></p>
+</main>
+
+<audio id="o-audio" preload="metadata"></audio>
+<div class="otoast" id="otoast" hidden></div>
+
+<script src="vendor/supabase-js-2.119.2.js"></script>
+<script src="assets/js/config.js?v=dev"></script>
+<script src="assets/data/acervo.js?v=dev"></script>
+<script src="assets/data/audio.js?v=dev"></script>
+<script src="assets/js/ouvir.js?v=dev"></script>
+</body>
+</html>
