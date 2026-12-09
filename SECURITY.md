@@ -6,6 +6,7 @@
 - A página tem Content Security Policy: scripts só do próprio site (a biblioteca do Supabase fica em `site/vendor/`, com versão fixa) e conexões só com o projeto Supabase.
 - As GitHub Actions estão fixadas por commit (SHA) e o Dependabot avisa quando houver atualização.
 - Nenhum dado pessoal fica no repositório: backups do diário (`diario-de-leitura-*.json`), dumps do banco e chaves estão no `.gitignore`, e o workflow barra arquivos de backup e endereços de e-mail.
+- Os PDFs anexados ficam no bucket **privado** `pdfs` do Supabase: só a dona da conta envia, abre (por link temporário de 1 hora) ou apaga. Nada de PDF vai para o repositório.
 - Os livros e leituras ficam só no Supabase. Testado: sem login não se lê nada (permissão negada) e outra conta logada vê 0 livros, 0 leituras e 0 capas da Maheli.
 
 ## Configurações recomendadas (feitas pelo dono, fora do código)
