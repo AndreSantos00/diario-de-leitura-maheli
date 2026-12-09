@@ -10,10 +10,16 @@ while IFS=$'\t' read -r key id lang; do
   [[ "$key" =~ ^a[0-9]{2}$ && "$id" =~ ^[0-9]+$ && "$lang" =~ ^[a-z]{2}$ ]] || { echo "::error::Linha inválida: $key $id $lang"; exit 1; }
   f="$dest/$key.epub"
   if [[ ! -s "$f" ]]; then
-    url="https://www.gutenberg.org/cache/epub/$id/pg$id-images-3.epub"
-    if ! curl -fsSL --retry 3 --max-time 120 -A "diario-de-leitura (GitHub Actions)" -o "$f.part" "$url"; then
-      echo "::warning::Não consegui baixar $key (Gutenberg $id)"; rm -f "$f.part"; continue
-    fi
+    ok=0
+    # Alguns livros muito procurados às vezes respondem 503 num endereço: tenta os outros formatos oficiais.
+    for url in "https://www.gutenberg.org/cache/epub/$id/pg$id-images-3.epub" \
+               "https://www.gutenberg.org/ebooks/$id.epub3.images" \
+               "https://www.gutenberg.org/cache/epub/$id/pg$id-images.epub" \
+               "https://www.gutenberg.org/ebooks/$id.epub.noimages"; do
+      if curl -fsSL --retry 2 --retry-delay 3 --max-time 120 -A "diario-de-leitura (GitHub Actions)" -o "$f.part" "$url"; then ok=1; break; fi
+      sleep 2
+    done
+    if (( ! ok )); then echo "::warning::Não consegui baixar $key (Gutenberg $id)"; rm -f "$f.part"; continue; fi
     mv "$f.part" "$f"; sleep 1
   fi
   size=$(stat -c %s "$f")
