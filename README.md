@@ -5,6 +5,7 @@ Diário de leitura em três abas:
 - **Hoje:** meta diária (30 páginas), sequência de dias, registro de páginas, livros em leitura e calendário.
 - **Estante:** prateleiras de Lendo agora, Lidos (com data e nota) e Quero ler.
 - **Acervo:** 97 sugestões em 10 categorias, com capas da Open Library, para colocar na estante com um toque.
+- **Leitor:** 40 clássicos em domínio público abrem dentro do site (`ler.html`), com páginas lado a lado, folha virando, marca-texto em 4 cores, anotações, índice e posição salva. Os PDFs anexados abrem no mesmo leitor. Os e-books vêm do Project Gutenberg (lista em `ebooks/gutenberg.tsv`) e são baixados na publicação.
 - **Ler:** cada livro mostra onde ler de forma legal (domínio público grátis; prévia, empréstimo ou compra para os protegidos) e aceita um PDF próprio, guardado em armazenamento privado.
 
 **Site:** https://andresantos00.github.io/diario-de-leitura-maheli/

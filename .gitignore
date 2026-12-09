@@ -18,3 +18,6 @@ supabase/.temp/
 supabase/.branches/
 supabase/.env
 *.pdf
+
+# E-books baixados na publicação (não versionar)
+site/livros/

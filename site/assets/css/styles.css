@@ -212,3 +212,5 @@ dialog{max-height:92vh;overflow:auto}
 .links .mypdf{background:var(--sun);color:#2b1a00;border:0}
 .pdfrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.pdfrow .filebtn{margin-top:0;background:var(--card)}
 .pdfst{font-size:14px;font-weight:700;flex:1 1 100%}
+.readnow,.links .readnow{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;background:var(--plum);color:#fff!important;font-weight:800;text-decoration:none;margin:4px 0 8px}
+.readnow small{font-weight:600;opacity:.8}.readnow.alt,.links .readnow.alt{background:var(--sun);color:#2b1a00!important}.readnow:hover{filter:brightness(1.08)}
