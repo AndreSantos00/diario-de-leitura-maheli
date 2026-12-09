@@ -108,7 +108,7 @@ jobs:
       - name: Baixar os e-books de domínio público (Project Gutenberg)
         run: bash ebooks/baixar.sh
       - name: Marcar a versão dos arquivos (evita CSS/JS antigo em cache)
-        run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" site/index.html site/ler.html
+        run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" site/index.html site/ler.html site/ouvir.html
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site

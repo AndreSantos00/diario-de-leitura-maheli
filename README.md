@@ -6,6 +6,7 @@ Diário de leitura em três abas:
 - **Estante:** prateleiras de Lendo agora, Lidos (com data e nota) e Quero ler.
 - **Acervo:** 97 sugestões em 10 categorias, com capas da Open Library, para colocar na estante com um toque.
 - **Leitor:** 40 clássicos em domínio público abrem dentro do site (`ler.html`), com páginas lado a lado, folha virando, marca-texto em 4 cores, anotações, índice e posição salva. Os PDFs anexados abrem no mesmo leitor. Os e-books vêm do Project Gutenberg (lista em `ebooks/gutenberg.tsv`) e são baixados na publicação.
+- **Audiolivros:** 36 livros do acervo têm audiolivro completo (`ouvir.html`), com lista de capítulos, velocidade, avançar/voltar, timer para dormir, controles na tela de bloqueio e posição salva. As gravações são do LibriVox (domínio público, lidas por voluntários) e tocam direto do Internet Archive; a lista fica em `site/assets/data/audio.js`. Machado de Assis e Aluísio Azevedo estão em português; os estrangeiros, em inglês.
 - **Ler:** cada livro mostra onde ler de forma legal (domínio público grátis; prévia, empréstimo ou compra para os protegidos) e aceita um PDF próprio, guardado em armazenamento privado.
 
 **Site:** https://andresantos00.github.io/diario-de-leitura-maheli/

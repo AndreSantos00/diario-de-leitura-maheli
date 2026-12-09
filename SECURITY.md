@@ -9,6 +9,7 @@
 - Os PDFs anexados ficam no bucket **privado** `pdfs` do Supabase: só a dona da conta envia, abre (por link temporário de 1 hora) ou apaga. Nada de PDF vai para o repositório.
 - Marcações, anotações e posição de leitura ficam nas tabelas `reader_marks` e `reader_progress`, com RLS por usuária.
 - O leitor (`ler.html`) tem CSP própria: scripts só do site (epub.js, JSZip, pdf.js e StPageFlip ficam em `site/vendor/`), e o conteúdo dos EPUBs roda em iframe sem permissão de script.
+- O player de audiolivros (`ouvir.html`) só aceita áudio (`media-src`) e a lista de capítulos (`connect-src`) do archive.org; nenhum script externo. Só gravações em domínio público do LibriVox.
 - Só entram no leitor obras em domínio público no Brasil e nos EUA. Livros protegidos continuam só com links para prévia, empréstimo ou compra.
 - Os livros e leituras ficam só no Supabase. Testado: sem login não se lê nada (permissão negada) e outra conta logada vê 0 livros, 0 leituras e 0 capas da Maheli.
 
