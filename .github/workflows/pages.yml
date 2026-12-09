@@ -80,9 +80,16 @@ jobs:
           sys.exit(1 if achados else 0)
           PY
 
+      - name: Conferir a lista de e-books gratuitos
+        run: |
+          bash -n ebooks/baixar.sh
+          if grep -vE '^(#|$)' ebooks/gutenberg.tsv | grep -vEn $'^a[0-9]{2}\t[0-9]+\t[a-z]{2}$'; then
+            echo "::error::Linha fora do formato em ebooks/gutenberg.tsv"; exit 1
+          fi
+
       - name: Garantir que a página só carrega scripts do próprio site
         run: |
-          if grep -En '<script[^>]+src="https?://' site/index.html; then
+          if grep -En '<script[^>]+src="https?://' site/*.html; then
             echo "::error::Scripts externos não são permitidos. Coloque o arquivo em site/vendor/."
             exit 1
           fi
@@ -98,8 +105,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+      - name: Baixar os e-books de domínio público (Project Gutenberg)
+        run: bash ebooks/baixar.sh
       - name: Marcar a versão dos arquivos (evita CSS/JS antigo em cache)
-        run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" site/index.html
+        run: sed -i "s/?v=dev/?v=${GITHUB_SHA::7}/g" site/index.html site/ler.html
       - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
           path: site

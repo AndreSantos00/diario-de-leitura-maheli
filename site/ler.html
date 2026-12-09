@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a1d14">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' blob: https://fonts.googleapis.com; font-src 'self' data: blob: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self' data: blob: https://xwldstswbebrrfnsfnsz.supabase.co wss://xwldstswbebrrfnsfnsz.supabase.co; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Leitor · Diário de leitura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap">
+<link rel="stylesheet" href="assets/css/ler.css?v=dev">
+</head>
+<body class="tema-papel">
+<header class="rbar">
+  <a class="rbtn" href="./#estante" aria-label="Voltar ao diário">‹ <span>Diário</span></a>
+  <div class="rtitle"><b id="r-title">Abrindo o livro…</b><small id="r-sub"></small></div>
+  <div class="rtools">
+    <button type="button" class="rbtn" id="r-toc" aria-label="Capítulos e marcações" aria-expanded="false">☰</button>
+    <button type="button" class="rbtn" id="r-aa" aria-label="Aparência" aria-expanded="false">Aa</button>
+  </div>
+</header>
+
+<main class="desk" id="desk">
+  <button type="button" class="turn prev" id="r-prev" aria-label="Página anterior">‹</button>
+  <div class="bookwrap" id="bookwrap">
+    <div class="stage" id="stage" aria-live="polite"></div>
+    <div class="sheet" id="sheet" aria-hidden="true"></div>
+  </div>
+  <button type="button" class="turn next" id="r-next" aria-label="Próxima página">›</button>
+  <p class="rmsg" id="r-msg" hidden></p>
+</main>
+
+<footer class="rfoot">
+  <span id="r-where"></span>
+  <div class="rprog" aria-hidden="true"><i id="r-bar"></i></div>
+  <span id="r-pct"></span>
+</footer>
+
+<!-- Barra de seleção: aparece ao selecionar um trecho -->
+<div class="selbar" id="selbar" hidden role="toolbar" aria-label="Marcar trecho">
+  <button type="button" class="dot amarelo" data-color="amarelo" aria-label="Marcar em amarelo"></button>
+  <button type="button" class="dot verde" data-color="verde" aria-label="Marcar em verde"></button>
+  <button type="button" class="dot azul" data-color="azul" aria-label="Marcar em azul"></button>
+  <button type="button" class="dot rosa" data-color="rosa" aria-label="Marcar em rosa"></button>
+  <button type="button" class="selnote" id="sel-note">✎ Anotar</button>
+</div>
+
+<!-- Painel lateral: capítulos e marcações -->
+<aside class="drawer" id="drawer" hidden>
+  <div class="dtabs" role="tablist">
+    <button type="button" role="tab" aria-selected="true" data-tab="cap">Capítulos</button>
+    <button type="button" role="tab" aria-selected="false" data-tab="marks">Marcações <span id="r-nmarks"></span></button>
+    <button type="button" class="rbtn x" id="r-dclose" aria-label="Fechar">✕</button>
+  </div>
+  <nav id="d-cap" class="dlist"></nav>
+  <div id="d-marks" class="dlist" hidden></div>
+</aside>
+
+<!-- Aparência -->
+<div class="pop" id="aa" hidden>
+  <p class="plbl">Tamanho da letra</p>
+  <div class="prow"><button type="button" class="rbtn" id="f-minus" aria-label="Diminuir letra">A−</button><span id="f-size">100%</span><button type="button" class="rbtn" id="f-plus" aria-label="Aumentar letra">A+</button></div>
+  <p class="plbl">Fundo</p>
+  <div class="prow themes">
+    <button type="button" data-tema="papel" class="tp papel">Papel</button>
+    <button type="button" data-tema="sepia" class="tp sepia">Sépia</button>
+    <button type="button" data-tema="noite" class="tp noite">Noite</button>
+  </div>
+</div>
+
+<!-- Marcação: nota, cor, apagar -->
+<dialog id="markdlg"><form class="mdlg" id="markform" method="dialog">
+  <h2>Anotação</h2>
+  <blockquote id="m-quote"></blockquote>
+  <div class="prow colors" role="radiogroup" aria-label="Cor">
+    <button type="button" class="dot amarelo" data-mc="amarelo" aria-label="Amarelo"></button>
+    <button type="button" class="dot verde" data-mc="verde" aria-label="Verde"></button>
+    <button type="button" class="dot azul" data-mc="azul" aria-label="Azul"></button>
+    <button type="button" class="dot rosa" data-mc="rosa" aria-label="Rosa"></button>
+  </div>
+  <label for="m-note">Sua nota</label>
+  <textarea id="m-note" rows="5" maxlength="8000" placeholder="O que esse trecho te fez pensar?"></textarea>
+  <div class="macts"><button type="button" class="lnk danger" id="m-del">Apagar marcação</button><span class="sp"></span><button type="button" class="lnk" id="m-cancel">Cancelar</button><button class="pill" type="submit">Salvar</button></div>
+</form></dialog>
+
+<div class="rtoast" id="rtoast" hidden></div>
+
+<script src="vendor/supabase-js-2.119.2.js"></script>
+<script src="assets/js/config.js?v=dev"></script>
+<script src="assets/data/acervo.js?v=dev"></script>
+<script src="vendor/jszip-3.10.2.min.js"></script>
+<script src="vendor/epub-0.3.93.min.js"></script>
+<script src="vendor/page-flip-2.0.7.js"></script>
+<script src="assets/js/ler.js?v=dev"></script>
+</body>
+</html>
