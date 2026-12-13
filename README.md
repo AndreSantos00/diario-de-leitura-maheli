@@ -10,6 +10,8 @@ Diário de leitura em três abas:
 
 **Site:** https://andresantos00.github.io/diario-de-leitura-maheli/
 
+**Treino da Maheli:** https://andresantos00.github.io/diario-de-leitura-maheli/treino/ (programa de exercícios pós-parto com o Oliver, em `site/treino/`)
+
 ## Estrutura
 
 ```
@@ -20,6 +22,7 @@ site/                    tudo o que é publicado
   assets/js/app.js       lógica do app
   assets/data/acervo.js  livros do acervo (categorias, páginas, capas)
   vendor/                supabase-js 2.119.2 (cópia fixa, sem CDN)
+  treino/                programa de treino pós-parto (página, ilustrações em img/, animações em vid/)
 supabase/migrations/     estrutura do banco (tabelas, RLS, bucket de capas)
 .github/workflows/       verificação em todo PR e publicação automática
 ```

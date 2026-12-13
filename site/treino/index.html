@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa da Maheli</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: leve, carinhosa e divertida — mãe e bebê se mexendo juntos
+   IDEA: um planner de treino com adesivos, bilhetes e fita adesiva, no estilo dos planners ilustrados
+   PICTURE: a Maheli dançando com o Oliver num adesivo grande, cercada de corações e ondas
+   COLOUR and TYPE: amarelo-sol dominante, rosa, turquesa e lilás de apoio, tinta ameixa; Fredoka + Nunito + Caveat para recados à mão
+   LAYOUT: capa amarela com formas orgânicas; ondas entre seções; cartões-adesivo levemente tortos; bilhetes por dia da semana */
+:root{color-scheme:light;--sun:#FFD23F;--sun2:#FFE680;--cream:#FFF8E7;--pink:#FF6B8B;--teal:#2EC4B6;--purple:#7C4DDB;--orange:#FF9F1C;--ink:#3D2C4E;--ink2:#6B5A7B;--line:#3D2C4E;--ease:cubic-bezier(.22,1,.36,1);--pop:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box;min-width:0}
+a,button{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:70px;scroll-behavior:smooth}
+body{margin:0;background:var(--cream);color:var(--ink);font:16.5px/1.6 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;margin:0;line-height:1.08;text-wrap:balance}
+.hand{font-family:Caveat,cursive;font-weight:700}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(5vw,18px)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--purple);outline-offset:3px;border-radius:8px}
+.dd{width:1em;height:1em;fill:currentColor;display:inline-block;vertical-align:-.1em}
+.wave{display:block;width:100%;height:clamp(26px,4vw,56px);margin-bottom:-1px}
+.wave.flip{transform:scaleY(-1);margin:-1px 0 0}
+.rv{opacity:0;transform:translateY(22px) rotate(var(--rot,0deg));transition:opacity .6s var(--ease),transform .7s var(--pop)}
+.rv.in{opacity:1;transform:rotate(var(--rot,0deg))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:rotate(var(--rot,0deg))}html{scroll-behavior:auto}}
+</style></head><body>
+
+<style>
+.hero{background:var(--sun);position:relative;overflow:hidden;padding:clamp(22px,4vw,52px) 0 clamp(8px,2vw,20px)}
+.blob{position:absolute;pointer-events:none}
+.b1{width:clamp(220px,34vw,460px);top:-90px;right:-70px;fill:var(--pink);opacity:.9;animation:float 9s ease-in-out infinite}
+.b2{width:clamp(180px,26vw,360px);bottom:-60px;left:-90px;fill:var(--teal);opacity:.85;animation:float 11s ease-in-out infinite reverse}
+.b3{width:120px;top:42%;left:44%;fill:#fff;opacity:.35;animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translate(10px,-14px) rotate(6deg)}}
+.hero .wrap{position:relative;z-index:1;display:grid;gap:clamp(18px,3vw,40px);align-items:center}
+@media(min-width:860px){.hero .wrap{grid-template-columns:1fr 1.15fr}}
+.hello{font-size:clamp(26px,3.4vw,34px);color:var(--purple);transform:rotate(-3deg);display:inline-block;margin-bottom:4px}
+.hero h1{font-size:clamp(46px,7.6vw,84px);font-weight:700;letter-spacing:-.01em;line-height:.98}
+.hero h1 span{color:#fff;-webkit-text-stroke:3px var(--ink);paint-order:stroke fill;text-shadow:5px 5px 0 var(--pink)}
+.lede{font-size:clamp(17px,1.8vw,19px);max-width:32ch;margin:16px 0 20px;font-weight:600}
+.stk{display:flex;flex-wrap:wrap;gap:10px}
+.stk span{background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:6px 14px;font-family:Fredoka;font-weight:600;font-size:15.5px;box-shadow:3px 3px 0 var(--ink)}
+.stk span:nth-child(1){transform:rotate(-3deg);background:#FFE0E7}
+.stk span:nth-child(2){transform:rotate(2deg);background:#D7F5F1}
+.stk span:nth-child(3){transform:rotate(-1deg);background:#EBE2FF}
+.polaroid{position:relative;background:#fff;border:3px solid var(--ink);border-radius:26px;padding:10px 10px 44px;box-shadow:8px 8px 0 var(--ink);transform:rotate(1.8deg);max-width:620px;justify-self:center;width:100%}
+.polaroid video{width:100%;display:block;border-radius:16px;aspect-ratio:16/9;object-fit:cover;background:var(--cream)}
+.polaroid .cap{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:clamp(22px,2.6vw,28px);color:var(--ink)}
+.polaroid .cap .dd{color:var(--pink)}
+.tape{position:absolute;width:110px;height:28px;background:rgba(46,196,182,.55);top:-14px;left:50%;transform:translateX(-50%) rotate(-4deg);border-radius:3px}
+.polaroid .tape{background:rgba(255,107,139,.6)}
+.fl1,.fl2,.fl3{position:absolute;color:var(--pink);animation:bob 3.2s ease-in-out infinite}
+.fl1{font-size:34px;top:-26px;right:18px}
+.fl2{font-size:24px;color:#fff;bottom:56px;left:-18px;animation-delay:.8s}
+.fl3{font-size:20px;color:var(--purple);top:30%;right:-16px;animation-delay:1.6s}
+@keyframes bob{50%{transform:translateY(-8px) rotate(8deg)}}
+nav.toc{position:sticky;top:0;z-index:6;background:var(--sun);border-bottom:3px solid var(--ink)}
+nav.toc .wrap{display:flex;gap:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:9px;padding-bottom:9px}
+nav.toc a{flex:none;text-decoration:none;font-family:Fredoka;font-weight:600;font-size:15.5px;padding:0 15px;min-height:42px;display:flex;align-items:center;border-radius:999px;border:2.5px solid transparent;transition:background .2s,border-color .2s,transform .2s var(--pop)}
+@media(hover:hover) and (pointer:fine){nav.toc a:hover{transform:translateY(-2px)}}
+nav.toc a.on{background:#fff;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.pic [hidden]{display:none!important}
+.ytov{display:none;position:absolute;inset:12px;border-radius:16px;background:rgba(61,44,78,.55);color:#fff;text-decoration:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;text-align:center}
+body.ytmode .ytov{display:flex}
+.bigpl{width:68px;height:48px;border-radius:14px;background:#FF0033;display:grid;place-items:center;font-size:20px;padding-left:3px;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .2s var(--pop)}
+.ytov:active .bigpl{transform:scale(.94)}
+.ytt b{display:block;font-family:Fredoka;font-weight:600;font-size:17px;line-height:1.2}
+.ytt small{font-size:13.5px;opacity:.9}
+.pic iframe{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);border:0;border-radius:16px;z-index:2;background:#000}
+.pic .close{position:absolute;top:18px;right:18px;z-index:3;width:40px;height:40px;border-radius:50%;border:2.5px solid var(--ink);background:#fff;font:700 18px Fredoka,sans-serif;cursor:pointer}
+nav.toc .mode{margin-left:auto}
+@media(max-width:759px){nav.toc .mode{display:none}}
+.mode{flex:none;display:flex;background:#fff;border:2.5px solid var(--ink);border-radius:999px;padding:3px;box-shadow:2px 2px 0 var(--ink)}
+.mode button{font:600 14.5px Fredoka,sans-serif;color:var(--ink);background:none;border:0;border-radius:999px;padding:0 13px;min-height:34px;cursor:pointer;transition:background .2s,color .2s}
+.mode button[aria-pressed=true]{background:var(--pink);color:#fff}
+.modehint{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:14px}
+.modehint .hand{font-size:24px;color:var(--purple)}
+</style>
+<header class="hero">
+  <svg class="blob b1" viewBox="0 0 200 200" aria-hidden="true"><path d="M44 -2C70 -18 121 -10 151 13s49 64 37 98-49 61-88 70-77-6-93-38S-3 77 6 52 18 14 44-2z"/></svg>
+  <svg class="blob b2" viewBox="0 0 200 200" aria-hidden="true"><path d="M60 8c33-16 82-6 108 22s27 75 2 109-76 51-112 40S-2 133 2 92 27 24 60 8z"/></svg>
+  <svg class="blob b3" viewBox="0 0 200 200" aria-hidden="true"><path d="M100 10c40 0 80 30 80 80s-40 100-90 100S10 140 10 95 60 10 100 10z"/></svg>
+  <div class="wrap">
+    <div>
+      <span class="hand hello">oi, Maheli! <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span>
+      <h1>Treino da <span>mamãe</span> e do Oliver</h1>
+      <p class="lede">12 semanas de dança, força e muito colo. Leve para o pós-parto, cuidadoso com a diástase e divertido para os dois.</p>
+      <div class="stk"><span>12 semanas</span><span>seg a sex</span><span>25–40 min</span></div>
+    </div>
+    <figure class="polaroid" style="margin:0">
+      <span class="tape"></span>
+      <video src="img/personagem.mp4" poster="img/personagem.webp" autoplay muted loop playsinline aria-label="A Maheli dançando, uma delas com o Oliver no colo"></video>
+      <figcaption class="cap hand">nós dois, todo dia um pouquinho <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></figcaption>
+      <span class="fl1"><svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span><span class="fl2"><svg class="dd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg></span><span class="fl3"><svg class="dd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 0c1 7 5 11 12 12-7 1-11 5-12 12-1-7-5-11-12-12 7-1 11-5 12-12z"/></svg></span>
+    </figure>
+  </div>
+</header>
+<nav class="toc" aria-label="Seções"><div class="wrap">
+  <a href="#inicio">Antes de começar</a><a href="#semana">A semana</a><a href="#core">Core</a><a href="#oliver">Com o Oliver</a><a href="#danca">Dança</a><a href="#progresso">Estrelas</a>
+  <div class="mode" role="group" aria-label="Como ver os exercícios"><button type="button" data-m="img" aria-pressed="false">Desenhos</button><button type="button" data-m="video" aria-pressed="true">Animação</button><button type="button" data-m="yt" aria-pressed="false">YouTube</button></div>
+</div></nav>
+
+<style>
+section{padding:clamp(44px,6vw,80px) 0 clamp(8px,2vw,16px);scroll-margin-top:64px}
+.sh{margin-bottom:clamp(22px,3.5vw,36px);max-width:760px}
+.sh h2{font-size:clamp(34px,5vw,50px);font-weight:700;display:inline-block;position:relative}
+.squig{display:block;width:100%;height:14px;margin-top:2px;stroke:var(--pink)}
+.sh p{margin:10px 0 0;font-size:17.5px;color:var(--ink2);font-weight:600}
+.cols{display:grid;gap:22px}
+@media(min-width:860px){.cols{grid-template-columns:1fr 1fr}}
+.box{background:#fff;border:2.5px solid var(--ink);border-radius:22px;padding:20px 22px;box-shadow:5px 5px 0 var(--ink);position:relative}
+.box h3{font-size:23px;margin-bottom:8px}
+.box ul,.box ol{margin:0;padding-left:22px}
+.box li{margin:7px 0}
+.box.alert{background:#FFE0E7}
+.box.alert h3{color:#C2264D}
+.box.mint{background:#D7F5F1}
+.icon{position:absolute;top:-18px;right:18px;width:44px;height:44px;border-radius:50%;border:2.5px solid var(--ink);display:grid;place-items:center;font-family:Fredoka;font-weight:700;font-size:22px;background:var(--sun)}
+.rules li::marker{font-family:Fredoka;font-weight:700;color:var(--purple)}
+</style>
+<main>
+<section id="inicio"><div class="wrap">
+  <div class="sh rv"><h2>Antes de começar<svg class="squig" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 25 0, 40 16, 62 8 S 100 0, 122 8 S 160 16, 182 7 S 210 4, 217 9" fill="none" stroke-width="5" stroke-linecap="round"/></svg></h2><p>Treinos de 25 a 40 minutos, que podem virar blocos de 10 quando o Oliver pedir colo.</p></div>
+  <div class="cols">
+    <div class="box rv" style="--rot:-.6deg"><span class="icon">✓</span><h3>Checklist</h3><ul>
+      <li><b>Liberação médica:</b> confirmar com o obstetra. Se foi cesárea, seguir o tempo indicado e ir mais devagar.</li>
+      <li><b>Fisioterapia pélvica:</b> 1 a 3 consultas para medir a diástase e ajustar o programa.</li>
+      <li><b>Amamentação:</b> água antes e depois; treinar logo após mamar ou tirar leite.</li>
+      <li><b>Sutiã firme e roupa confortável</b> para dançar à vontade.</li>
+    </ul></div>
+    <div class="box alert rv" style="--rot:.8deg"><span class="icon" style="background:var(--pink);color:#fff">!</span><h3>Pare e procure o médico se aparecer</h3><ul>
+      <li>Sangramento que volta a ficar vermelho ou aumenta</li>
+      <li>Perda de urina, gases ou fezes no exercício</li>
+      <li>Sensação de peso ou "bola" na vagina</li>
+      <li>Barriga formando um "bico" no meio</li>
+      <li>Dor na pelve, lombar, cicatriz ou abdômen que não passa</li>
+      <li>Tontura, falta de ar fora do normal ou dor no peito</li>
+    </ul></div>
+    <div class="box mint rv" style="--rot:.5deg"><h3>Regras de ouro da diástase</h3><ol class="rules">
+      <li><b>Soprar antes de fazer força:</b> inspira abrindo as costelas; ao soltar o ar, sobe o assoalho pélvico e traz o umbigo para dentro.</li>
+      <li><b>Nunca prender a respiração.</b></li>
+      <li><b>Olhar a barriga:</b> se formar "bico", diminuir ou voltar uma fase.</li>
+      <li><b>Levantar de lado</b>, nunca subindo reto como num abdominal.</li>
+    </ol></div>
+    <div class="box rv" style="--rot:-.8deg;background:#EBE2FF"><h3>Fica para depois (semanas 1 a 8)</h3><ul>
+      <li>Abdominal tradicional, canivete, elevação de pernas retas</li>
+      <li>Prancha completa no chão</li>
+      <li>Giros bruscos e inclinações para trás</li>
+      <li>Saltos e corrida</li>
+      <li>Carregar peso prendendo o ar</li>
+    </ul></div>
+  </div>
+</div></section>
+
+<style>
+.notes{list-style:none;margin:0;padding:8px 0 0;display:grid;gap:22px}
+@media(min-width:640px){.notes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1000px){.notes{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.note{position:relative;background:var(--bg);border:2.5px solid var(--ink);border-radius:6px 6px 22px 6px;padding:24px 16px 16px;box-shadow:4px 4px 0 var(--ink)}
+.note .hand{font-size:30px;color:var(--purple);line-height:1}
+.note h3{font-size:19px;margin:6px 0 4px}
+.note p{margin:0 0 10px;font-size:15px}
+.min{display:inline-block;font-family:Fredoka;font-weight:600;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-size:14px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.weekend{margin:18px 0 0;font-size:24px;color:var(--purple)}
+.path{margin-top:clamp(36px,5vw,56px);display:grid;gap:18px;position:relative}
+@media(min-width:860px){.path{grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}}
+.path::before{content:"";position:absolute;left:30px;top:30px;bottom:30px;border-left:4px dotted var(--ink);opacity:.35}
+@media(min-width:860px){.path::before{left:40px;right:40px;top:30px;bottom:auto;border-left:0;border-top:4px dotted var(--ink)}}
+.step{position:relative;display:grid;grid-template-columns:60px 1fr;gap:14px;align-items:start}
+@media(min-width:860px){.step{grid-template-columns:1fr;justify-items:start}}
+.dot{width:60px;height:60px;border-radius:50%;border:3px solid var(--ink);display:grid;place-items:center;font-family:Fredoka;font-weight:700;font-size:26px;color:#fff;box-shadow:3px 3px 0 var(--ink);z-index:1}
+.step h3{font-size:23px}
+.step small{display:block;font-weight:800;color:var(--ink2);margin:2px 0 4px}
+.step p{margin:0}
+.tip{margin-top:26px;background:var(--sun2);border:2.5px dashed var(--ink);border-radius:18px;padding:14px 18px;font-weight:600}
+</style>
+<section id="semana"><div class="wrap">
+  <div class="sh rv"><h2>A semana<svg class="squig" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 25 0, 40 16, 62 8 S 100 0, 122 8 S 160 16, 182 7 S 210 4, 217 9" fill="none" stroke-width="5" stroke-linecap="round"/></svg></h2><p>Cada dia começa com 5 minutos de respiração e core e termina com alongamento.</p></div>
+  <ol class="notes"><li class="note rv" style="--bg:#FFE0E7;--rot:-2deg"><span class="tape"></span><b class="hand">Segunda</b><h3>Core + dança</h3><p>Rotina de core completa e 15–20 min de dança leve.</p><span class="min">30–35 min</span></li><li class="note rv" style="--bg:#D7F5F1;--rot:1.5deg"><span class="tape"></span><b class="hand">Terça</b><h3>Força com o Oliver</h3><p>Aquecimento, circuito com ele no colo e alongamento.</p><span class="min">25–35 min</span></li><li class="note rv" style="--bg:#FFF1B8;--rot:-1deg"><span class="tape"></span><b class="hand">Quarta</b><h3>Dança ou passeio</h3><p>20 min de dança ou 25–30 min de caminhada com o carrinho.</p><span class="min">25–35 min</span></li><li class="note rv" style="--bg:#EBE2FF;--rot:2deg"><span class="tape"></span><b class="hand">Quinta</b><h3>Oliver + core</h3><p>Circuito com o Oliver (2 voltas) e os 4 primeiros de core.</p><span class="min">30–40 min</span></li><li class="note rv" style="--bg:#FFD9C2;--rot:-1.5deg"><span class="tape"></span><b class="hand">Sexta</b><h3>Festa de sexta!</h3><p>Dança livre com a playlist favorita, o Oliver no carregador e as crianças junto.</p><span class="min">25–40 min</span></li></ol>
+  <p class="hand weekend rv">sábado e domingo: descanso e passeio com o carrinho <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></p>
+  <div class="path">
+    <div class="step rv"><span class="dot" style="background:var(--teal)">1</span><div><h3>Reconectar</h3><small>semanas 1 a 4 · 20–30 min</small><p>Respiração, assoalho pélvico e voltar a se mexer, com dança bem leve.</p></div></div>
+    <div class="step rv"><span class="dot" style="background:var(--pink)">2</span><div><h3>Fortalecer</h3><small>semanas 5 a 8 · 30–35 min</small><p>Força em pernas, glúteos, costas e core, com mais repetições.</p></div></div>
+    <div class="step rv"><span class="dot" style="background:var(--purple)">3</span><div><h3>Acelerar</h3><small>semanas 9 a 12 · 35–40 min</small><p>Mais fôlego e dança mais rápida. Saltinhos leves só sem sinais de alerta.</p></div></div>
+  </div>
+  <p class="tip rv"><b>Quando avançar:</b> só se ela fizer todos os exercícios da fase sem "bico" na barriga, sem perda de urina e sem dor. Ficar mais tempo numa fase faz parte.</p>
+</div></section>
+
+<svg class="wave " viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 160 60, 320 0, 480 28 S 800 58, 960 30 S 1280 0, 1440 30 V60 H0Z" fill="#FFF1B8"/></svg>
+<style>
+.zone{background:#FFF1B8}
+.zone.pink{background:#FFE0E7}
+.grid{display:grid;gap:clamp(24px,3vw,34px)}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1040px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.st-card{background:#fff;border:2.5px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);display:flex;flex-direction:column;overflow:hidden}
+@media(hover:hover) and (pointer:fine){.st-card.in:hover{transform:rotate(0deg) translateY(-4px);box-shadow:9px 10px 0 var(--ink)}}
+.st-card{transition:opacity .6s var(--ease),transform .5s var(--pop),box-shadow .3s var(--ease)}
+.pic{position:relative;background:var(--tint);border-bottom:2.5px solid var(--ink);padding:12px}
+.pic img,.pic video{width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;display:block;border-radius:16px;background:#FBF5DF}
+.tag{position:absolute;top:4px;left:8px;background:#fff;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;font-family:Fredoka;font-weight:600;font-size:13.5px;transform:rotate(-4deg);color:var(--ink)}
+.tag .dd{color:var(--pink)}
+.body{padding:16px 18px 18px;display:flex;flex-direction:column;flex:1}
+.body h3{font-size:22px;margin-bottom:6px}
+.body p{margin:0 0 12px;flex:1;font-size:15.5px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.chips span{font-family:Fredoka;font-weight:600;font-size:14px;padding:3px 11px;border-radius:999px;border:2px solid var(--ink)}
+.c1{background:#FFF1B8}.c2{background:#EBE2FF}.c3{background:#D7F5F1}
+.yt{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;min-height:46px;padding:6px 16px 6px 8px;border-radius:999px;background:var(--ink);color:#fff;text-decoration:none;font-family:Fredoka;font-weight:600;font-size:16px;transition:transform .2s var(--pop),background .2s}
+@media(hover:hover) and (pointer:fine){.yt:hover{transform:scale(1.04);background:#2a1d3a}}
+.pl{width:32px;height:32px;border-radius:50%;background:#FF3B5C;display:grid;place-items:center;font-size:12px;color:#fff;padding-left:2px}
+.test{margin-top:clamp(30px,4vw,44px);display:grid;gap:14px;align-items:center}
+@media(min-width:860px){.test{grid-template-columns:auto 1fr}}
+.test .hand{font-size:clamp(30px,4vw,40px);color:var(--purple);line-height:1;transform:rotate(-3deg)}
+.test p{margin:0 0 12px}
+</style>
+<div class="zone">
+<section id="core" style="padding-top:clamp(20px,3vw,40px)"><div class="wrap">
+  <div class="sh rv"><h2>Rotina de core<svg class="squig" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 25 0, 40 16, 62 8 S 100 0, 122 8 S 160 16, 182 7 S 210 4, 217 9" fill="none" stroke-width="5" stroke-linecap="round"/></svg></h2><p>10 a 12 minutos, sempre soprando antes de fazer força. Na quinta, só os quatro primeiros.</p><div class="modehint"><span class="hand">ver os exercícios em:</span><div class="mode" role="group" aria-label="Como ver os exercícios"><button type="button" data-m="img" aria-pressed="false">Desenhos</button><button type="button" data-m="video" aria-pressed="true">Animação</button><button type="button" data-m="yt" aria-pressed="false">YouTube</button></div></div></div>
+  <div class="grid">
+<article class="st-card rv" style="--rot:-1.4deg;--tint:#FFF1B8">
+  <div class="pic" data-k="respiracao"><img src="img/respiracao.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=lIFPG9xahy4" data-yt="lIFPG9xahy4" target="_blank" rel="noopener" aria-label="Tocar vídeo: 360 breathing · Core Fitness for Moms"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>360 breathing · Core Fitness for Moms</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Respiração 360°</h3>
+    <p>Deitada de barriga para cima, joelhos dobrados, mãos nas costelas. Inspira pelo nariz abrindo as costelas para os lados. Solta o ar pela boca como num canudo, subindo o assoalho pélvico e trazendo o umbigo levemente para dentro.</p>
+    <div class="chips"><span class="c1">Fase 1 · 10 respirações</span><span class="c2">Fases 2–3 · 10 respirações</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=lIFPG9xahy4" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:1.1deg;--tint:#FFE0E7">
+  <div class="pic" data-k="kegel"><img src="img/kegel.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=pB6_EmpMTdQ" data-yt="pB6_EmpMTdQ" target="_blank" rel="noopener" aria-label="Tocar vídeo: Fortalece o seu assoalho pélvico e abdômen (Kegel)"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Fortalece o seu assoalho pélvico e abdômen (Kegel)</b><small>toque para assistir aqui · em português</small></span></a></div>
+  <div class="body">
+    <h3>Kegel (assoalho pélvico)</h3>
+    <p>Na mesma posição, contrai como se segurasse o xixi e os gases, puxando para cima e para dentro. Solta devagar e relaxa totalmente entre uma e outra.</p>
+    <div class="chips"><span class="c1">Fase 1 · 10 rápidas + 5 segurando 5 s</span><span class="c2">Fases 2–3 · 10 rápidas + 10 segurando 10 s</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=pB6_EmpMTdQ" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-0.6deg;--tint:#D7F5F1">
+  <div class="pic" data-k="calcanhar"><img src="img/calcanhar.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=3SMvNev_L4k" data-yt="3SMvNev_L4k" target="_blank" rel="noopener" aria-label="Tocar vídeo: Heel slides · Core Fitness for Moms"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Heel slides · Core Fitness for Moms</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Deslizar o calcanhar</h3>
+    <p>Sopra e desliza uma perna pelo tapete até esticar, sem a lombar sair do chão. Inspira e volta.</p>
+    <div class="chips"><span class="c1">Fase 1 · 8 de cada lado</span><span class="c2">Fases 2–3 · 12 de cada lado</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=3SMvNev_L4k" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:1.5deg;--tint:#EBE2FF">
+  <div class="pic" data-k="marcha"><img src="img/marcha.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=_xQL8pdr75E" data-yt="_xQL8pdr75E" target="_blank" rel="noopener" aria-label="Tocar vídeo: Toe taps para diástase e pós-parto"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Toe taps para diástase e pós-parto</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Marcha deitada</h3>
+    <p>Sopra e levanta um pé até o joelho ficar em cima do quadril. Desce devagar e troca. A barriga não pode formar "bico".</p>
+    <div class="chips"><span class="c1">Fase 1 · 8 de cada lado</span><span class="c2">Fases 2–3 · 12 de cada lado</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=_xQL8pdr75E" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-1.1deg;--tint:#FFF1B8">
+  <div class="pic" data-k="ponte"><img src="img/ponte.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=Z-HldsJwzPI" data-yt="Z-HldsJwzPI" target="_blank" rel="noopener" aria-label="Tocar vídeo: Glute bridge para diástase pós-parto"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Glute bridge para diástase pós-parto</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Ponte de glúteo</h3>
+    <p>Sopra, aperta o glúteo e sobe o quadril até formar uma linha dos ombros aos joelhos. Desce devagar.</p>
+    <div class="chips"><span class="c1">Fase 1 · 10</span><span class="c2">Fases 2–3 · 15 (ou com o Oliver)</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=Z-HldsJwzPI" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:0.7deg;--tint:#FFE0E7">
+  <div class="pic" data-k="birddog"><img src="img/birddog.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=-Z-j2wtv5jo" data-yt="-Z-j2wtv5jo" target="_blank" rel="noopener" aria-label="Tocar vídeo: Bird dog para diástase pós-parto"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Bird dog para diástase pós-parto</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Quatro apoios (bird dog)</h3>
+    <p>De quatro, mãos sob os ombros e joelhos sob o quadril. Sopra e estica uma perna (e depois o braço oposto) sem girar o quadril.</p>
+    <div class="chips"><span class="c1">Fase 1 · 6 de cada lado, só a perna</span><span class="c2">Fases 2–3 · 10 de cada lado, braço + perna</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=-Z-j2wtv5jo" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-1.4deg;--tint:#D7F5F1">
+  <div class="pic" data-k="lateral"><img src="img/lateral.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=gouC1pun-iE" data-yt="gouC1pun-iE" target="_blank" rel="noopener" aria-label="Tocar vídeo: Side plank · Core Fitness for Moms"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Side plank · Core Fitness for Moms</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Prancha lateral nos joelhos</h3>
+    <p>Deitada de lado, apoiada no antebraço e nos joelhos dobrados. Sopra e sobe o quadril, segurando sem prender o ar.</p>
+    <div class="chips"><span class="c1">Fase 1 · —</span><span class="c2">Fases 2–3 · 15–20 s de cada lado</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=gouC1pun-iE" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:1.1deg;--tint:#EBE2FF">
+  <div class="pic" data-k="parede"><img src="img/parede.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=85j7ITfQvh4" data-yt="85j7ITfQvh4" target="_blank" rel="noopener" aria-label="Tocar vídeo: Wall plank · Core Fitness for Moms"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Wall plank · Core Fitness for Moms</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Prancha na parede / sofá</h3>
+    <p>Mãos na parede (fase 1) ou no sofá (fase 2), corpo reto da cabeça aos pés, respirando normalmente.</p>
+    <div class="chips"><span class="c1">Fase 1 · 2 × 15 s na parede</span><span class="c2">Fases 2–3 · 3 × 20–30 s no sofá</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=85j7ITfQvh4" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-0.6deg;--tint:#FFF1B8">
+  <div class="pic" data-k="deadbug"><img src="img/deadbug.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=wr_gd3yjzkk" data-yt="wr_gd3yjzkk" target="_blank" rel="noopener" aria-label="Tocar vídeo: Dead bug progressions · Core Fitness for Moms"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Dead bug progressions · Core Fitness for Moms</b><small>toque para assistir aqui · em inglês</small></span></a></div>
+  <div class="body">
+    <h3>Dead bug</h3>
+    <p>Deitada, braços para o teto e joelhos a 90°. Sopra e estica devagar um braço e a perna oposta, sem a lombar sair do chão.</p>
+    <div class="chips"><span class="c1">Fase 1 · —</span><span class="c2">Fases 2–3 · 6–8 de cada lado</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=wr_gd3yjzkk" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article></div>
+  <div class="test box rv" style="--rot:-.4deg"><span class="hand">teste da diástase<br>a cada 4 semanas</span><div><p>Deitada, joelhos dobrados, levanta só a cabeça e mede com os dedos quantos cabem entre os dois lados do abdômen, acima, no e abaixo do umbigo. A firmeza da região importa tanto quanto a largura.</p><a class="yt" href="https://www.youtube.com/watch?v=NISZRmfXjB0" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Ver o teste no YouTube</a></div></div>
+</div></section>
+<div style="height:clamp(30px,5vw,60px)"></div>
+</div>
+<svg class="wave flip" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 160 60, 320 0, 480 28 S 800 58, 960 30 S 1280 0, 1440 30 V60 H0Z" fill="#FFF1B8"/></svg>
+
+<style>
+.letter{position:relative;background:#fff;border:2.5px solid var(--ink);border-radius:22px;box-shadow:6px 6px 0 var(--ink);padding:26px 24px 20px;background-image:repeating-linear-gradient(transparent 0 33px,rgba(124,77,219,.18) 33px 34px);background-position:0 56px;margin-bottom:clamp(30px,4vw,44px)}
+.letter h3{font-family:Caveat,cursive;font-size:clamp(32px,4vw,42px);color:var(--pink);margin-bottom:6px}
+.letter ul{margin:0;padding:0;list-style:none;display:grid;gap:0 28px}
+@media(min-width:760px){.letter ul{grid-template-columns:1fr 1fr}}
+.letter li{line-height:34px;padding-left:28px;position:relative}
+.letter li::before{content:"♥";position:absolute;left:4px;color:var(--pink)}
+.letter .tape{background:rgba(255,210,63,.8)}
+.circuit{font-size:17.5px;font-weight:600;margin:0 0 26px;max-width:62ch}
+.circuit mark{background:var(--sun);border-radius:6px;padding:0 6px;color:inherit}
+</style>
+<section id="oliver"><div class="wrap">
+  <div class="sh rv"><h2>Força com o Oliver<svg class="squig" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 25 0, 40 16, 62 8 S 100 0, 122 8 S 160 16, 182 7 S 210 4, 217 9" fill="none" stroke-width="5" stroke-linecap="round"/></svg></h2><p>Com 6 a 7 kg, ele é o peso perfeito para pernas e glúteos, e cada repetição vira brincadeira.</p><div class="modehint"><span class="hand">ver os exercícios em:</span><div class="mode" role="group" aria-label="Como ver os exercícios"><button type="button" data-m="img" aria-pressed="false">Desenhos</button><button type="button" data-m="video" aria-pressed="true">Animação</button><button type="button" data-m="yt" aria-pressed="false">YouTube</button></div></div></div>
+  <div class="letter rv" style="--rot:-.5deg"><span class="tape"></span><h3>cuidados com o Oliver</h3><ul>
+    <li>Sempre peito com peito, uma mão apoiando a cabeça</li>
+    <li>Ou deitado no tapete, pertinho dela</li>
+    <li>Movimentos lentos, sem balançar</li>
+    <li>Nunca acima da cabeça</li>
+    <li>Esperar 20–30 min depois da mamada</li>
+    <li>Tapete macio e chão livre</li>
+    <li>"Voar" só depois dos 4 meses, com o pediatra de acordo</li>
+    <li>Se ele chorar, pausa e termina mais tarde</li>
+  </ul></div>
+  <p class="circuit rv">Circuito: um exercício atrás do outro, 1 minuto de descanso e repete. <mark>2 voltas</mark> na fase 1 e <mark>3 voltas</mark> nas fases 2 e 3.</p>
+  <div class="grid">
+<article class="st-card rv" style="--rot:1.1deg;--tint:#FFE0E7">
+  <div class="pic" data-k="agachamento"><img src="img/agachamento.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=xX38BknhxO0" data-yt="xX38BknhxO0" target="_blank" rel="noopener" aria-label="Tocar vídeo: Agachamento com o bebê no pós-parto"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Agachamento com o bebê no pós-parto</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Agachamento com o Oliver</h3>
+    <p>Oliver no colo, peito com peito, uma mão apoiando a cabeça. Desce como se fosse sentar numa cadeira e sopra ao subir.</p>
+    <div class="chips"><span class="c3">10–15</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=xX38BknhxO0" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-0.6deg;--tint:#D7F5F1">
+  <div class="pic" data-k="ponte_oliver"><img src="img/ponte_oliver.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=nipqJVpKX8c" data-yt="nipqJVpKX8c" target="_blank" rel="noopener" aria-label="Tocar vídeo: Ponte com o bebê (supine bridge with baby)"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Ponte com o bebê (supine bridge with baby)</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Ponte "elevador"</h3>
+    <p>Deitada, Oliver deitado na barriga dela, seguro com as duas mãos. Sobe o quadril soprando e desce devagar.</p>
+    <div class="chips"><span class="c3">10–15</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=nipqJVpKX8c" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:1.5deg;--tint:#EBE2FF">
+  <div class="pic" data-k="afundo"><img src="img/afundo.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=xFHMhinKsnA" data-yt="xFHMhinKsnA" target="_blank" rel="noopener" aria-label="Tocar vídeo: Afundo para trás abraçando o peso no peito"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Afundo para trás abraçando o peso no peito</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Afundo para trás</h3>
+    <p>Oliver no colo. Dá um passo para trás e desce o joelho de trás em direção ao chão. Volta e troca a perna.</p>
+    <div class="chips"><span class="c3">6–10 de cada lado</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=xFHMhinKsnA" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-1.1deg;--tint:#FFF1B8">
+  <div class="pic" data-k="flexao"><img src="img/flexao.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=RPDo3qi-P0A" data-yt="RPDo3qi-P0A" target="_blank" rel="noopener" aria-label="Tocar vídeo: Flexão inclinada sem &quot;bico&quot; na barriga"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Flexão inclinada sem &quot;bico&quot; na barriga</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Flexão inclinada com beijinho</h3>
+    <p>Oliver deitado no tapete, mãos dela no sofá ou num banco. A cada flexão, um beijo ou uma careta para ele.</p>
+    <div class="chips"><span class="c3">8–12</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=RPDo3qi-P0A" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:0.7deg;--tint:#FFE0E7">
+  <div class="pic" data-k="panturrilha"><img src="img/panturrilha.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=Uyg2QR1WAq8" data-yt="Uyg2QR1WAq8" target="_blank" rel="noopener" aria-label="Tocar vídeo: Elevação de panturrilha em pé"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Elevação de panturrilha em pé</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Panturrilha com o Oliver</h3>
+    <p>Oliver no colo. Sobe na ponta dos pés e desce bem devagar.</p>
+    <div class="chips"><span class="c3">15</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=Uyg2QR1WAq8" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-1.4deg;--tint:#D7F5F1">
+  <div class="pic" data-k="birddog_oliver"><img src="img/birddog_oliver.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=FPl-jehAW9g" data-yt="FPl-jehAW9g" target="_blank" rel="noopener" aria-label="Tocar vídeo: Bird dog para gestação e pós-parto"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Bird dog para gestação e pós-parto</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Quatro apoios de frente para o Oliver</h3>
+    <p>Oliver deitado embaixo dela. Faz o bird dog conversando e olhando para ele.</p>
+    <div class="chips"><span class="c3">6–10 de cada lado</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=FPl-jehAW9g" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:1.1deg;--tint:#EBE2FF">
+  <div class="pic" data-k="lateral_elastico"><img src="img/lateral_elastico.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=g0O6nPe0piY" data-yt="g0O6nPe0piY" target="_blank" rel="noopener" aria-label="Tocar vídeo: Passada lateral com elástico nos joelhos"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Passada lateral com elástico nos joelhos</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Passada lateral com elástico</h3>
+    <p>Elástico acima dos joelhos, Oliver no carregador ergonômico virado para ela. Passos para o lado, joelhos levemente dobrados.</p>
+    <div class="chips"><span class="c3">10 de cada lado</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=g0O6nPe0piY" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article>
+<article class="st-card rv" style="--rot:-0.6deg;--tint:#FFF1B8">
+  <div class="pic" data-k="remada"><img src="img/remada.webp" alt="" loading="lazy" width="900" height="675"><a class="ytov" href="https://www.youtube.com/watch?v=LSkyinhmA8k" data-yt="LSkyinhmA8k" target="_blank" rel="noopener" aria-label="Tocar vídeo: Remada sentada com elástico"><span class="bigpl" aria-hidden="true">&#9654;</span><span class="ytt"><b>Remada sentada com elástico</b><small>toque para assistir aqui · em inglês</small></span></a><span class="tag">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span></div>
+  <div class="body">
+    <h3>Remada sentada com elástico</h3>
+    <p>Sentada, elástico preso nos pés. Puxa os cotovelos para trás juntando as escápulas. Alivia as costas do colo e da amamentação.</p>
+    <div class="chips"><span class="c3">10–15</span></div>
+    <a class="yt" href="https://www.youtube.com/watch?v=LSkyinhmA8k" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span>Vídeo real no YouTube</a>
+  </div>
+</article></div>
+</div></section>
+
+<svg class="wave " viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 160 60, 320 0, 480 28 S 800 58, 960 30 S 1280 0, 1440 30 V60 H0Z" fill="var(--sun)"/></svg>
+<style>
+.band{background:var(--sun);position:relative;overflow:hidden}
+.band .notes2{position:absolute;right:4%;top:30px;font-size:46px;color:var(--purple);opacity:.6;animation:bob 3s ease-in-out infinite}
+.dance{display:grid;gap:26px}
+@media(min-width:860px){.dance{grid-template-columns:1fr 1fr}}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.duo figure{margin:0;background:#fff;border:2.5px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);padding:8px 8px 4px;transform:rotate(var(--rot))}
+.duo img{width:100%;display:block;border-radius:14px;aspect-ratio:3/4;object-fit:cover;object-position:50% 30%}
+.duo figcaption{text-align:center;font-size:22px;padding:4px 0}
+.chipsbig{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px}
+.chipsbig span{background:var(--bg);border:2.5px solid var(--ink);border-radius:999px;padding:5px 14px;font-family:Fredoka;font-weight:600;transform:rotate(var(--rot));box-shadow:2px 2px 0 var(--ink)}
+.player{background:#fff;border:2.5px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:18px}
+.player h3{font-size:24px;margin-bottom:4px}
+.player ol{list-style:none;margin:0 0 14px;padding:0}
+.player li a{display:flex;align-items:center;gap:12px;padding:10px 8px;border-radius:14px;text-decoration:none;min-height:56px;transition:background .2s}
+@media(hover:hover) and (pointer:fine){.player li a:hover{background:#FFF1B8}}
+.player li+li{border-top:2px dashed rgba(61,44,78,.2)}
+.player b{display:block;font-family:Fredoka;font-weight:600;font-size:17px}
+.player small{color:var(--ink2);font-size:14px}
+.howto{background:#D7F5F1;border:2.5px solid var(--ink);border-radius:18px;padding:14px 16px;margin-top:16px}
+.howto ol{margin:6px 0 0;padding-left:22px}
+</style>
+<div class="band">
+<section id="danca" style="padding-top:clamp(20px,3vw,36px)"><div class="wrap">
+  <span class="notes2" aria-hidden="true">♪ ♫</span>
+  <div class="sh rv"><h2>Dança e Zumba<svg class="squig" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 25 0, 40 16, 62 8 S 100 0, 122 8 S 160 16, 182 7 S 210 4, 217 9" fill="none" stroke-width="5" stroke-linecap="round"/></svg></h2><p style="color:var(--ink)">A parte mais divertida! Um pé sempre no chão, sem pulos e sem giros bruscos nas fases 1 e 2.</p></div>
+  <div class="dance">
+    <div class="rv">
+      <div class="duo">
+        <figure style="--rot:-2deg"><img src="img/mae_frente.webp" alt="A Maheli pronta para dançar" loading="lazy"><figcaption class="hand">bora dançar!</figcaption></figure>
+        <figure style="--rot:2deg"><img src="img/mae_oliver.webp" alt="A Maheli com o Oliver no colo" loading="lazy"><figcaption class="hand">com o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></figcaption></figure>
+      </div>
+      <div class="chipsbig"><span style="--rot:-1.4deg;--bg:#FFF1B8">marcha</span><span style="--rot:1.1deg;--bg:#FFE0E7">salsa</span><span style="--rot:-0.6deg;--bg:#D7F5F1">cumbia</span><span style="--rot:1.5deg;--bg:#EBE2FF">step-touch</span><span style="--rot:-1.1deg;--bg:#FFF1B8">grapevine</span><span style="--rot:0.7deg;--bg:#FFE0E7">toque de calcanhar</span><span style="--rot:-1.4deg;--bg:#D7F5F1">balanço suave</span></div>
+      <p style="margin:0;font-weight:600">Com o Oliver: carregador ergonômico virado para ela, perninhas em "M" e só passos lentos. Muitos bebês adoram e acabam dormindo.</p>
+    </div>
+    <div class="rv">
+      <div class="player"><h3>Playlist de aulas ♪</h3><ol><li><a href="https://www.youtube.com/results?search_query=zumba+gold+aula+completa" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span><span><b>Zumba Gold</b><small>o oficial de baixo impacto</small></span></a></li><li><a href="https://www.youtube.com/results?search_query=zumba+low+impact+20+minutos" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span><span><b>Zumba low impact</b><small>aulas de uns 20 min</small></span></a></li><li><a href="https://www.youtube.com/results?search_query=dan%C3%A7a+p%C3%B3s+parto+baixo+impacto" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span><span><b>Dança pós-parto</b><small>ritmos variados, sem saltos</small></span></a></li><li><a href="https://www.youtube.com/results?search_query=zumba+sem+pulos+iniciantes" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span><span><b>Zumba sem pulos</b><small>ótima nas fases 1 e 2</small></span></a></li><li><a href="https://www.youtube.com/results?search_query=dan%C3%A7a+com+beb%C3%AA+no+sling+exerc%C3%ADcio" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span><span><b>Dançar com o bebê</b><small>com o carregador</small></span></a></li><li><a href="https://www.youtube.com/results?search_query=alongamento+p%C3%B3s+parto+10+minutos" target="_blank" rel="noopener"><span class="pl" aria-hidden="true">&#9654;</span><span><b>Alongamento</b><small>para fechar a sexta</small></span></a></li></ol>
+        <p style="margin:0;font-size:14.5px;color:var(--ink2)">Cada link abre uma busca no YouTube. Escolha aulas de 15 a 25 minutos e pule trechos com saltos ou abdominais.</p></div>
+      <div class="howto"><b>Como montar a aula:</b><ol><li>Aquecimento: 2–3 músicas lentas</li><li>Parte principal: 3–5 músicas animadas</li><li>Volta à calma: 1 música lenta com respiração</li></ol>
+        <p style="margin:8px 0 0;font-size:15px"><b>Fase 3:</b> sem sinais de alerta, dá para acelerar e incluir saltinhos pequenos, sempre sem o Oliver no colo.</p></div>
+    </div>
+  </div>
+</div></section>
+<div style="height:clamp(30px,5vw,60px)"></div>
+</div>
+<svg class="wave flip" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 30 C 160 60, 320 0, 480 28 S 800 58, 960 30 S 1280 0, 1440 30 V60 H0Z" fill="var(--sun)"/></svg>
+
+<style>
+.board{background:#fff;border:2.5px solid var(--ink);border-radius:24px;box-shadow:6px 6px 0 var(--ink);padding:16px clamp(10px,2vw,22px);margin-top:22px}
+.tr{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.tr th{font-family:Fredoka;font-weight:600;color:var(--purple);padding:4px 0 8px;font-size:15px}
+.tr td{text-align:center;padding:1px 0;border-top:2px dashed rgba(61,44,78,.14)}
+.tr td:first-child{text-align:left;font-family:Fredoka;font-weight:600;white-space:nowrap;font-size:15px;padding-left:4px}
+.tr tr.end td{background:#FFF1B8}
+.tr tr.end td:first-child::after{content:" 🎁";font-size:14px}
+.sb{width:44px;height:44px;border:0;background:none;cursor:pointer;padding:0;display:inline-grid;place-items:center}
+.sb svg{width:28px;height:28px;fill:#fff;stroke:rgba(61,44,78,.3);stroke-width:1.6;transition:transform .35s var(--pop),fill .2s,stroke .2s}
+.sb[aria-pressed=true] svg{fill:var(--c);stroke:var(--ink);transform:scale(1.18) rotate(-12deg)}
+@media(hover:hover) and (pointer:fine){.sb:hover svg{stroke:var(--ink)}}
+footer{background:var(--ink);color:var(--cream);margin-top:clamp(48px,7vw,80px);padding:26px 0 34px;font-size:14.5px}
+footer .hand{font-size:26px;color:var(--sun);display:block}
+</style>
+<section id="progresso"><div class="wrap">
+  <div class="sh rv"><h2>Progresso e alimentação<svg class="squig" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 25 0, 40 16, 62 8 S 100 0, 122 8 S 160 16, 182 7 S 210 4, 217 9" fill="none" stroke-width="5" stroke-linecap="round"/></svg></h2><p>No pós-parto, perder peso devagar é o mais seguro, principalmente amamentando.</p></div>
+  <div class="cols">
+    <div class="box mint rv" style="--rot:-.5deg"><h3>A cada 4 semanas</h3><ul>
+      <li>Teste da diástase (na seção Core)</li><li>Medida da cintura com fita métrica</li>
+      <li>Foto no mesmo lugar e com a mesma roupa</li><li>Como ela se sente: energia, costas, facilidade para carregar o Oliver</li></ul></div>
+    <div class="box rv" style="--rot:.6deg;background:#FFF1B8"><h3>Alimentação</h3><ul>
+      <li>Sem dietas radicais nem pular refeições</li><li>Proteína em todas as refeições: ovos, frango, carne, feijão, iogurte</li>
+      <li>Frutas, verduras e água sempre por perto</li><li>Lanches práticos para os dias corridos</li><li>Dormir sempre que der</li></ul></div>
+  </div>
+  <div class="rv" style="margin-top:clamp(40px,6vw,60px)">
+    <div class="sh" style="margin-bottom:0"><h2 style="font-size:clamp(30px,4.4vw,44px)">Quadro de estrelas<svg class="squig" viewBox="0 0 220 16" preserveAspectRatio="none" aria-hidden="true"><path d="M3 10 C 25 0, 40 16, 62 8 S 100 0, 122 8 S 160 16, 182 7 S 210 4, 217 9" fill="none" stroke-width="5" stroke-linecap="round"/></svg></h2><p>Toque numa estrela a cada treino feito. No fim de cada fase, um prêmio: roupa de treino nova, uma tarde livre ou um passeio.</p></div>
+    <div class="board"><table class="tr"><thead><tr><th style="text-align:left">Semana</th><th>Seg</th><th>Ter</th><th>Qua</th><th>Qui</th><th>Sex</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <p class="hand" style="font-size:22px;color:var(--ink2);margin:12px 0 0">as estrelas ficam salvas só neste celular</p>
+  </div>
+</div></section>
+</main>
+<footer><div class="wrap"><span class="hand">feito com carinho para a Maheli e o Oliver <svg class="dd" viewBox="0 0 24 22" aria-hidden="true"><path d="M12 21C5 15 1 11.5 1 7a5.5 5.5 0 0 1 11-1.5A5.5 5.5 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg></span>Este programa não substitui a orientação do obstetra e da fisioterapeuta.</div></footer>
+
+<script>
+{
+  const STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17.1 6.1 20.3l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>';
+  const COLS = ['#FFD23F', '#FF6B8B', '#2EC4B6', '#7C4DDB', '#FF9F1C'];
+  const tb = document.getElementById('tb');
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('maheli-estrelas') || '{}'); } catch (e) {}
+  const rows = [];
+  for (let w = 1; w <= 12; w++) {
+    let cells = '';
+    for (let d = 0; d < 5; d++) {
+      const k = w + '-' + d;
+      cells += '<td><button class="sb" style="--c:' + COLS[d] + '" data-k="' + k + '" aria-pressed="' + (saved[k] ? 'true' : 'false') + '" aria-label="Semana ' + w + ', dia ' + (d + 1) + '">' + STAR + '</button></td>';
+    }
+    rows.push('<tr' + (w % 4 === 0 ? ' class="end"' : '') + '><td>' + w + '</td>' + cells + '</tr>');
+  }
+  tb.innerHTML = rows.join('');
+  tb.addEventListener('click', e => {
+    const b = e.target.closest('.sb'); if (!b) return;
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    if (on) saved[b.dataset.k] = 1; else delete saved[b.dataset.k];
+    try { localStorage.setItem('maheli-estrelas', JSON.stringify(saved)); } catch (e) {}
+  });
+  const pics = [...document.querySelectorAll('.pic[data-k]')];
+  const vio = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(en => {
+    const v = en.target; if (en.isIntersecting) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
+  }), { rootMargin: '120px 0px' }) : null;
+  const modeBtns = [...document.querySelectorAll('.mode button')];
+  function setMode(m) {
+    modeBtns.forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m ? 'true' : 'false'));
+    document.body.classList.toggle('ytmode', m === 'yt'); if (m !== 'yt' && typeof closeEmbeds === 'function') closeEmbeds();
+    pics.forEach(p => {
+      const img = p.querySelector('img'); let v = p.querySelector('video');
+      if (m === 'video') {
+        if (!v) {
+          v = document.createElement('video');
+          v.src = 'vid/' + p.dataset.k + '.mp4'; v.poster = img.src;
+          v.muted = true; v.loop = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
+          v.setAttribute('aria-label', 'Vídeo do exercício');
+          p.insertBefore(v, img);
+          if (vio) vio.observe(v); else v.autoplay = true;
+        }
+        img.hidden = true;
+      } else {
+        if (v) { if (vio) vio.unobserve(v); v.pause(); v.remove(); }
+        img.hidden = false;
+      }
+    });
+    try { localStorage.setItem('maheli-modo', m); } catch (e) {}
+  }
+  modeBtns.forEach(b => b.addEventListener('click', () => setMode(b.dataset.m)));
+  const EMBED = true;
+  function closeEmbeds() { document.querySelectorAll('.pic iframe, .pic .close').forEach(x => x.remove()); }
+  if (EMBED) document.addEventListener('click', e => {
+    const a = e.target.closest('.ytov'); if (!a) return;
+    e.preventDefault(); closeEmbeds();
+    const p = a.closest('.pic');
+    const f = document.createElement('iframe');
+    f.src = 'https://www.youtube-nocookie.com/embed/' + a.dataset.yt + '?autoplay=1&rel=0&playsinline=1&modestbranding=1';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.title = a.getAttribute('aria-label');
+    const c = document.createElement('button'); c.className = 'close'; c.type = 'button'; c.textContent = '×'; c.setAttribute('aria-label', 'Fechar vídeo');
+    c.addEventListener('click', closeEmbeds);
+    p.appendChild(f); p.appendChild(c);
+  });
+  let m0 = 'video';
+  try { m0 = localStorage.getItem('maheli-modo') || 'video'; if (!['img','video','yt'].includes(m0)) m0 = 'video'; } catch (e) {}
+  setMode(m0);
+  const els = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }), { rootMargin: '0px 0px -6% 0px' });
+    els.forEach(el => io.observe(el));
+  } else els.forEach(el => el.classList.add('in'));
+  setTimeout(() => els.forEach(el => el.classList.add('in')), 2500);
+  const links = [...document.querySelectorAll('nav.toc a')];
+  const strip = document.querySelector('nav.toc .wrap');
+  let lastTab = null;
+  function centerTab(a) {
+    if (a === lastTab || !strip) return; lastTab = a;
+    const left = a.offsetLeft - (strip.clientWidth - a.offsetWidth) / 2;
+    strip.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
+  }
+  links.forEach(a => a.addEventListener('click', () => { links.forEach(x => x.classList.toggle('on', x === a)); centerTab(a); }));
+  const spy = new IntersectionObserver(es => es.forEach(en => {
+    if (en.isIntersecting) links.forEach(a => { const on = a.getAttribute('href') === '#' + en.target.id; a.classList.toggle('on', on); if (on) centerTab(a); });
+  }), { rootMargin: '-45% 0px -50% 0px' });
+  links.forEach(a => { const s = document.querySelector(a.getAttribute('href')); if (s) spy.observe(s); });
+}
+</script>
+</body></html>
